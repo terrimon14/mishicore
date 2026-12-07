@@ -9,7 +9,7 @@ Web corporativa de MishiCore en español (`/es`) e inglés (`/en`).
 - GSAP.
 
 ## Requisitos
-- Node.js **20.9 o superior** (recomendado 22 LTS).
+- Node.js **20.9 o superior** (probado con 20.20 y 24).
 - npm.
 
 ## Trabajar en local
@@ -23,7 +23,7 @@ Antes de publicar:
 ```bash
 npx tsc --noEmit
 npm run lint
-npm run build
+npm run build                # compila con Webpack (next build --webpack)
 npm start                    # sirve la build en http://localhost:3000
 ```
 
@@ -47,13 +47,13 @@ Hace falta un plan con aplicaciones Node.js (Business o Cloud).
 1. **En hPanel:** crea una aplicación Node.js e **importa desde GitHub** el repositorio `terrimon14/mishicore`, rama `main`. Hostinger pedirá autorizar su app de GitHub la primera vez.
 2. **Configuración de compilación** (Hostinger detecta Next.js; revisa que quede así):
    - Framework: **Next.js**
-   - Versión de Node: **22.x** (mínimo 20.9)
+   - Versión de Node: **20.x** o superior (mínimo 20.9)
    - Directorio raíz: `/` (la raíz del repositorio es la app)
    - Instalación: `npm install`
-   - Compilación: `npm run build`
+   - Compilación: `npm run build` (ya usa Webpack: `next build --webpack`)
    - Inicio: `npm start`
    - Directorio de salida: `.next`
-3. **Variables de entorno:** añade las de la tabla anterior **antes** del primer despliegue. Como mínimo, `SITE_URL` con el dominio definitivo.
+3. **Variables de entorno:** añade las de la tabla anterior **antes** del primer despliegue. Como mínimo, `SITE_URL=https://mishicore.com`.
 4. **Despliega.** Hostinger asigna el puerto con la variable `PORT`, que `next start` usa automáticamente.
 5. **Dominio:** conecta tu dominio a la aplicación y activa el SSL.
 6. **Comprueba:**
@@ -64,6 +64,12 @@ Hace falta un plan con aplicaciones Node.js (Business o Cloud).
 Con la conexión a GitHub, cada `git push` a `main` puede volver a desplegar la web, si activas el despliegue automático en Hostinger.
 
 **Por qué no sirve un hosting compartido estático:** la web usa `src/proxy.ts`, que lleva a cada visitante a su idioma guardado y traduce la carpeta de proyectos (`/en/projects/...`). Eso necesita un servidor Node.
+
+### Compilación: Webpack en producción, Turbopack en desarrollo
+- **`npm run build` usa Webpack.** El panel de Hostinger solo acepta el nombre del script, así que el cambio está en `package.json`.
+- **`npm run dev` sigue con Turbopack.**
+- **La configuración es `next.config.mjs`, JavaScript puro.** Node la carga directamente. Antes era `next.config.ts`, que Next tiene que transpilar con su compilador nativo, y ese paso era el que fallaba en Hostinger («Failed to load next.config.ts»).
+- **Tailwind 4 se procesa con PostCSS (`postcss.config.mjs`)** en los dos compiladores.
 
 ## Estructura
 ```
