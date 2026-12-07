@@ -1,0 +1,264 @@
+{
+  "Meta": {
+    "title": "MishiCore · Custom software engineering",
+    "description": "MishiCore designs and builds custom digital solutions: web and mobile applications, business systems, process automation and SaaS platforms built to scale.",
+    "projectTitle": "{name} · MishiCore"
+  },
+  "Language": {
+    "label": "Language",
+    "names": { "es": "Español", "en": "English" }
+  },
+  "Nav": {
+    "skip": "Skip to content",
+    "start": "Start a project",
+    "explore": "View services",
+    "menu": "Menu",
+    "close": "Close",
+    "navigation": "Main navigation",
+    "home": "MishiCore, home",
+    "scroll": "Scroll",
+    "sections": {
+      "inicio": "Home",
+      "nosotros": "About us",
+      "servicios": "Services",
+      "proyectos": "Projects",
+      "tecnologias": "Technologies",
+      "contacto": "Contact"
+    }
+  },
+  "Hero": {
+    "fixed": "Engineering that turns ideas into",
+    "rotating": ["software.", "innovation.", "integration.", "solutions."],
+    "spoken": "software, innovation, integration and solutions.",
+    "lead": "We design and build custom digital solutions: web and mobile applications, business systems, process automation and SaaS platforms built to scale."
+  },
+  "About": {
+    "title": "One team, from the idea to the system in production.",
+    "body": "At MishiCore we design and build custom technology solutions. We work with you from the idea and the architecture through launch and the ongoing evolution of the product.",
+    "principles": [
+      ["Your code, fully documented", "The repository and its documentation belong to you from day one."],
+      ["Architecture built to grow", "Technical decisions made with new users, data and teams in mind."],
+      ["Direct contact with the builders", "You talk to the people who design and code your product."],
+      ["Security by design", "Permissions, data and access are defined before the first screen is written."],
+      ["Deliveries you can see and test", "Working progress in every iteration, not status reports."]
+    ],
+    "core": {
+      "label": "Layered architecture: infrastructure, data, backend, services and frontend around a shared core.",
+      "layers": ["Infrastructure", "Data", "Backend", "Services", "Frontend"]
+    }
+  },
+  "Services": {
+    "title": "What we build.",
+    "intro": "Eight services, one team. Select one to see how we approach it.",
+    "items": {
+      "web": {
+        "name": "Web development",
+        "description": "Business websites, web applications, e-commerce platforms and admin portals: accessible, fast and easy to maintain.",
+        "tags": ["Business websites", "Web applications", "E-commerce", "Admin portals"],
+        "labels": ["Responsive view", "Catalog"]
+      },
+      "mobile": {
+        "name": "Mobile development",
+        "description": "Mobile apps and cross-platform solutions, connected to the systems your company already uses.",
+        "tags": ["Mobile apps", "Cross-platform", "Connected to your systems"],
+        "labels": ["Activity", "Stock in", "Stock out"]
+      },
+      "software": {
+        "name": "Custom software development",
+        "description": "Inventory, sales and business management systems, admin dashboards and systems designed around what your operation needs.",
+        "tags": ["Inventory", "Sales", "Business management", "Admin dashboards"],
+        "labels": ["inventory.ts"]
+      },
+      "saas": {
+        "name": "SaaS platforms",
+        "description": "Software as a service with subscriptions, user management, roles and permissions, on an architecture built to scale.",
+        "tags": ["Subscriptions", "Users and roles", "Permissions", "Scalability"],
+        "labels": ["Platform", "Company A", "Company B", "Company C"]
+      },
+      "automation": {
+        "name": "Process automation",
+        "description": "Software that generates reports, sends notifications, processes information and runs administrative workflows to cut down on manual work.",
+        "tags": ["Reports", "Notifications", "Workflows", "Inventory"],
+        "labels": ["Event", "Rule", "Action"]
+      },
+      "integrations": {
+        "name": "API integrations",
+        "description": "REST APIs and integrations between applications, external services and payment gateways, so your systems talk to each other and keep their data in sync.",
+        "tags": ["REST APIs", "Payment gateways", "External services", "Data sync"],
+        "labels": ["Store", "Back office", "Mobile app", "Payments", "Shipping", "Email"]
+      },
+      "design": {
+        "name": "UI/UX design",
+        "description": "Interface and user experience design, interactive prototypes and responsive design, before the first line of code is written.",
+        "tags": ["Interfaces", "User experience", "Prototypes", "Responsive design"],
+        "labels": ["Prototype · Home"]
+      },
+      "maintenance": {
+        "name": "Maintenance and evolution",
+        "description": "Application optimization, bug fixes, system updates and new features as your product grows.",
+        "tags": ["Optimization", "Bug fixes", "Updates", "New features"],
+        "labels": ["Release log"]
+      }
+    },
+    "art": {
+      "code": "async function record(movement) {\n  // Check stock levels\n  const stock = await lookup(movement.sku);\n  validate(stock, movement);\n\n  // Record the movement\n  await inventory.save(movement);\n  return updateLedger(movement.sku);\n}",
+      "layers": ["UI", "Components", "API"],
+      "flow": ["order.created", "stock.checked", "alert.sent"],
+      "saas": "subscriptions · roles · permissions",
+      "api": "REST API",
+      "apiLog": [["POST", "/orders", "201"], ["GET", "/stock", "200"], ["EVENT", "payment.approved", "200"]],
+      "uxScreen": "Dashboard",
+      "uxAction": "Continue",
+      "uxDevices": "Mobile · Tablet · Desktop",
+      "releases": [["New feature", "v2.4.0", "Report export"], ["Optimization", "v2.3.2", "Lighter queries"], ["Fix", "v2.3.1", "Balance calculation"], ["Update", "v2.3.0", "Dependencies up to date"]],
+      "checks": ["Tests", "Review", "Deploy"]
+    }
+  },
+  "Projects": {
+    "title": "Projects and products.",
+    "intro": "We build our own products with the same rigor we bring to our clients' work.",
+    "status": { "en-desarrollo": "In development", "publicado": "Published", "en-preparacion": "In preparation" },
+    "items": {
+      "p01": {
+        "name": "MishiStock",
+        "category": "In-house product · Inventory SaaS",
+        "summary": "Multi-company SaaS for managing inventory and warehouse operations.",
+        "description": [
+          "MishiStock is a MishiCore in-house product: a multi-company, subscription-based SaaS platform for managing inventory and warehouse operations.",
+          "It covers products, warehouses and transfers; stock in, stock out and adjustments; stock ledger and valuation; low-stock alerts; and roles and permissions for each company.",
+          "It is in development. Once there are final screenshots and verifiable results, this page will show them."
+        ],
+        "features": ["Warehouses and transfers", "Stock in, stock out and adjustments", "Stock ledger and valuation", "Low-stock alerts", "Permissions per company"]
+      },
+      "r02": {
+        "name": "Case 02",
+        "category": "Reserved slot",
+        "summary": "The next published project will appear here, with screenshots, technical decisions and verifiable results."
+      },
+      "r03": {
+        "name": "Case 03",
+        "category": "Reserved slot",
+        "summary": "Reserved for a case study in preparation. It will not be published until real material exists."
+      }
+    },
+    "rail": {
+      "carousel": "carousel",
+      "card": "project",
+      "previous": "Previous project",
+      "next": "Next project",
+      "pause": "Pause the carousel",
+      "resume": "Resume the carousel",
+      "paused": "Paused",
+      "moving": "Moving",
+      "note": "One in-house product in development and reserved slots for upcoming published cases.",
+      "selected": "{name} selected. The carousel is paused.",
+      "position": "{name}, {n} of {total}",
+      "cardLabel": "{n} of {total}: {name}",
+      "reserved": "Reserved slot",
+      "pending": "Will be published with real screenshots and results.",
+      "technologies": "Technologies",
+      "techPending": "Tech stack to be published",
+      "explore": "Explore project"
+    },
+    "page": {
+      "back": "Back to projects",
+      "details": "Project details",
+      "caveat": "Demo interface built in HTML: the data is illustrative. Real screenshots will be published when the product is ready.",
+      "features": "Features",
+      "technologies": "Technologies",
+      "techPending": "The tech stack will be published along with the case study.",
+      "caseStudy": "Case study",
+      "demo": "View demo",
+      "product": "Go to product",
+      "talk": "Talk to the team"
+    },
+    "demo": {
+      "label": "Demo view",
+      "kardex": "Stock ledger",
+      "sku": "SKU DEMO-024",
+      "product": "Archive box",
+      "balance": "4 units",
+      "alert": "Low stock",
+      "menu": ["Warehouses", "Movements", "Ledger", "Alerts", "Permissions"],
+      "columns": ["Date", "Movement", "Quantity", "Balance"],
+      "movements": [["Dec 03", "Stock in", "+24", "24"], ["Dec 04", "Stock out", "−12", "12"], ["Dec 05", "Stock out", "−8", "4"]]
+    }
+  },
+  "Technology": {
+    "title": "Layered software engineering.",
+    "note": "Indicative stack: we choose the tools to fit the product.",
+    "items": {
+      "arquitectura": { "name": "Architecture", "detail": "Domains, APIs and events designed before the screens.", "tools": ["Domain modeling", "REST APIs", "Multi-tenant"] },
+      "frontend": { "name": "Frontend and mobile", "detail": "Web interfaces and native or cross-platform apps.", "tools": ["TypeScript", "React", "Next.js", "Flutter", "Kotlin", "Swift"] },
+      "backend": { "name": "Backend", "detail": "Services and business logic with tests and traceability.", "tools": ["Node.js", "Python", "FastAPI"] },
+      "datos": { "name": "Data", "detail": "Consistent data models and queries that scale.", "tools": ["PostgreSQL", "Redis"] },
+      "infraestructura": { "name": "Infrastructure", "detail": "Containers, reproducible deployments and the cloud.", "tools": ["Docker", "Kubernetes", "AWS", "Google Cloud"] },
+      "integraciones": { "name": "API integrations", "detail": "REST APIs, payment gateways and external services that exchange and sync data.", "tools": ["REST", "JSON", "Webhooks", "OAuth 2.0"] },
+      "automatizacion": { "name": "Automation", "detail": "Reports, notifications and administrative workflows that run on their own and log every step.", "tools": ["Node.js", "Python", "Redis"] }
+    },
+    "figure": {
+      "label": "Layered software architecture. Use the arrow keys to move between layers and Enter to select one.",
+      "core": "Architecture",
+      "allTitle": "Complete architecture",
+      "allBody": "Six layers connected to one core: hover over or select a layer to see how it exchanges information."
+    }
+  },
+  "Contact": {
+    "title": ["Let's build", "what comes next."],
+    "body": "Tell us what you want to build and what you need it to solve. We reply with specific questions, not a template.",
+    "emailLabel": "Contact email",
+    "emailPending": "Not configured yet. In the meantime, please use the form.",
+    "form": {
+      "fields": { "name": "Name", "email": "Email", "company": "Company (optional)", "type": "Project type", "message": "Message" },
+      "errors": { "name": "Please enter your name.", "email": "Please enter a valid email address.", "type": "Please select a project type.", "message": "Please write a message about your project." },
+      "select": "Select a service",
+      "send": "Send inquiry",
+      "confirmed": "Form validated. Sending will be connected soon, so your inquiry has not been sent yet.",
+      "types": {
+        "web": "Web development",
+        "mobile": "Mobile app",
+        "software": "Custom software development",
+        "saas": "SaaS platform",
+        "automation": "Process automation",
+        "integrations": "API integrations",
+        "design": "UI/UX design",
+        "maintenance": "Software maintenance",
+        "other": "Other project"
+      }
+    },
+    "or": "or, if you prefer",
+    "whatsapp": "Contact us on WhatsApp",
+    "whatsappNote": "Opens WhatsApp with a ready-made message.",
+    "whatsappMissing": "Not configured yet: the WhatsApp number is missing."
+  },
+  "Channels": {
+    "pending": "Not configured yet",
+    "newTab": " (opens in a new tab)",
+    "kicker": "Connect with MishiCore",
+    "title": "Technology connects us.",
+    "intro": "Follow our projects, news, development processes and the ideas we are turning into reality.",
+    "footerLabel": "MishiCore on social media",
+    "networks": {
+      "linkedin": "Studio news, technical decisions and opportunities to work together.",
+      "github": "Whatever we publish in the open: code, examples and working tools.",
+      "instagram": "Everyday life at the studio and visual previews of what we are building.",
+      "youtube": "Product demos and development processes explained step by step.",
+      "tiktok": "Software ideas in short form, told without jargon.",
+      "facebook": "Announcements, events and MishiCore news for our community."
+    }
+  },
+  "WhatsApp": {
+    "message": "Hello, MishiCore. I have a project in mind and would like to learn more about your services.",
+    "hint": "Have a project in mind? Let's talk.",
+    "tip": "Let's talk about your project",
+    "tipPending": "WhatsApp: not configured yet",
+    "spoken": " on WhatsApp (opens in a new tab)"
+  },
+  "Footer": {
+    "line": "Custom software engineering.",
+    "navigation": "Sections",
+    "legal": ["Legal notice", "Privacy", "Cookies"],
+    "copyright": "© 2026 MishiCore",
+    "backTop": "Back to top"
+  }
+}

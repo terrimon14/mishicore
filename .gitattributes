@@ -1,0 +1,5 @@
+# Unix line endings in the repository (the server is Linux)
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary

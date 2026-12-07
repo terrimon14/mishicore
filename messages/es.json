@@ -1,0 +1,264 @@
+{
+  "Meta": {
+    "title": "MishiCore · Ingeniería de software a medida",
+    "description": "MishiCore diseña y construye soluciones digitales a medida: aplicaciones web y móviles, sistemas empresariales, automatización de procesos y plataformas SaaS preparadas para crecer.",
+    "projectTitle": "{name} · MishiCore"
+  },
+  "Language": {
+    "label": "Idioma",
+    "names": { "es": "Español", "en": "English" }
+  },
+  "Nav": {
+    "skip": "Ir al contenido",
+    "start": "Iniciar un proyecto",
+    "explore": "Ver servicios",
+    "menu": "Menú",
+    "close": "Cerrar",
+    "navigation": "Navegación principal",
+    "home": "MishiCore, inicio",
+    "scroll": "Desliza",
+    "sections": {
+      "inicio": "Inicio",
+      "nosotros": "Nosotros",
+      "servicios": "Servicios",
+      "proyectos": "Proyectos",
+      "tecnologias": "Tecnologías",
+      "contacto": "Contacto"
+    }
+  },
+  "Hero": {
+    "fixed": "Ingeniería que transforma ideas en",
+    "rotating": ["software.", "innovación.", "integración.", "soluciones."],
+    "spoken": "software, innovación, integración y soluciones.",
+    "lead": "Diseñamos y construimos soluciones digitales a medida: aplicaciones web y móviles, sistemas empresariales, automatización de procesos y plataformas SaaS preparadas para crecer."
+  },
+  "About": {
+    "title": "Un solo equipo, de la idea al sistema en producción.",
+    "body": "En MishiCore diseñamos y construimos soluciones tecnológicas a medida. Trabajamos contigo desde la idea y la arquitectura hasta el lanzamiento y la evolución del producto.",
+    "principles": [
+      ["Código tuyo y documentado", "El repositorio y su documentación te pertenecen desde el primer día."],
+      ["Arquitectura preparada para crecer", "Decisiones técnicas pensadas para nuevos usuarios, datos y equipos."],
+      ["Trato directo con quien construye", "Hablas con las personas que diseñan y programan tu producto."],
+      ["Seguridad desde el diseño", "Permisos, datos y accesos se definen antes de escribir la primera pantalla."],
+      ["Entregas que puedes ver y probar", "Avances funcionales en cada iteración, no informes de progreso."]
+    ],
+    "core": {
+      "label": "Arquitectura por capas: infraestructura, datos, backend, servicios y frontend en torno a un núcleo común.",
+      "layers": ["Infraestructura", "Datos", "Backend", "Servicios", "Frontend"]
+    }
+  },
+  "Services": {
+    "title": "Qué construimos.",
+    "intro": "Ocho servicios, un mismo equipo. Selecciona uno para ver cómo lo abordamos.",
+    "items": {
+      "web": {
+        "name": "Desarrollo web",
+        "description": "Páginas web empresariales, aplicaciones web, plataformas de comercio electrónico y portales administrativos: accesibles, rápidos y fáciles de mantener.",
+        "tags": ["Webs empresariales", "Aplicaciones web", "Comercio electrónico", "Portales administrativos"],
+        "labels": ["Vista adaptable", "Catálogo"]
+      },
+      "mobile": {
+        "name": "Desarrollo móvil",
+        "description": "Aplicaciones móviles y soluciones multiplataforma, conectadas con los sistemas que ya usa tu empresa.",
+        "tags": ["Aplicaciones móviles", "Multiplataforma", "Conectadas a tu sistema"],
+        "labels": ["Movimientos", "Entradas", "Salidas"]
+      },
+      "software": {
+        "name": "Software a medida",
+        "description": "Sistemas de inventario, ventas y gestión empresarial, paneles administrativos y sistemas diseñados según lo que necesita tu operación.",
+        "tags": ["Inventario", "Ventas", "Gestión empresarial", "Paneles administrativos"],
+        "labels": ["inventario.ts"]
+      },
+      "saas": {
+        "name": "Plataformas SaaS",
+        "description": "Software como servicio con suscripciones, gestión de usuarios, roles y permisos, sobre una arquitectura preparada para crecer.",
+        "tags": ["Suscripciones", "Usuarios y roles", "Permisos", "Escalabilidad"],
+        "labels": ["Plataforma", "Empresa A", "Empresa B", "Empresa C"]
+      },
+      "automation": {
+        "name": "Automatización de procesos",
+        "description": "Software que genera reportes, envía notificaciones, procesa información y ejecuta flujos administrativos para reducir las tareas manuales.",
+        "tags": ["Reportes", "Notificaciones", "Flujos de trabajo", "Inventarios"],
+        "labels": ["Evento", "Regla", "Acción"]
+      },
+      "integrations": {
+        "name": "Integraciones y APIs",
+        "description": "APIs REST e integraciones entre aplicaciones, servicios externos y pasarelas de pago, para que tus sistemas se comuniquen y sincronicen su información.",
+        "tags": ["APIs REST", "Pasarelas de pago", "Servicios externos", "Sincronización"],
+        "labels": ["Tienda", "Gestión", "App móvil", "Pagos", "Envíos", "Correo"]
+      },
+      "design": {
+        "name": "Diseño UI/UX",
+        "description": "Diseño de interfaces y experiencia de usuario, prototipos interactivos y diseño responsivo, antes de escribir la primera línea de código.",
+        "tags": ["Interfaces", "Experiencia de usuario", "Prototipos", "Responsivo"],
+        "labels": ["Prototipo · Inicio"]
+      },
+      "maintenance": {
+        "name": "Mantenimiento y evolución",
+        "description": "Optimización de aplicaciones, corrección de errores, actualización de sistemas e incorporación de nuevas funcionalidades a medida que el producto crece.",
+        "tags": ["Optimización", "Corrección de errores", "Actualizaciones", "Nuevas funciones"],
+        "labels": ["Registro de versiones"]
+      }
+    },
+    "art": {
+      "code": "async function registrar(movimiento) {\n  // Validar existencias\n  const stock = await consultar(movimiento.sku);\n  validar(stock, movimiento);\n\n  // Registrar movimiento\n  await inventario.guardar(movimiento);\n  return actualizarKardex(movimiento.sku);\n}",
+      "layers": ["UI", "Componentes", "API"],
+      "flow": ["pedido.registrado", "stock.revisado", "aviso.enviado"],
+      "saas": "suscripciones · roles · permisos",
+      "api": "API REST",
+      "apiLog": [["POST", "/pedidos", "201"], ["GET", "/stock", "200"], ["EVENT", "pago.aprobado", "200"]],
+      "uxScreen": "Panel",
+      "uxAction": "Continuar",
+      "uxDevices": "Móvil · Tablet · Escritorio",
+      "releases": [["Nueva función", "v2.4.0", "Exportación de reportes"], ["Optimización", "v2.3.2", "Consultas más ligeras"], ["Corrección", "v2.3.1", "Cálculo de saldos"], ["Actualización", "v2.3.0", "Dependencias al día"]],
+      "checks": ["Pruebas", "Revisión", "Despliegue"]
+    }
+  },
+  "Projects": {
+    "title": "Proyectos y productos.",
+    "intro": "Construimos productos propios con el mismo rigor que aplicamos a los de nuestros clientes.",
+    "status": { "en-desarrollo": "En desarrollo", "publicado": "Publicado", "en-preparacion": "En preparación" },
+    "items": {
+      "p01": {
+        "name": "MishiStock",
+        "category": "Producto propio · SaaS de inventarios",
+        "summary": "SaaS multiempresa para gestionar inventarios y operaciones de almacén.",
+        "description": [
+          "MishiStock es un producto propio de MishiCore: una plataforma SaaS multiempresa, por suscripción, para gestionar inventarios y operaciones de almacén.",
+          "Cubre productos, almacenes y transferencias; entradas, salidas y ajustes; kardex y valorización; alertas de stock bajo, y roles y permisos por empresa.",
+          "Está en desarrollo. Cuando haya capturas definitivas y resultados verificables, esta página los mostrará."
+        ],
+        "features": ["Almacenes y transferencias", "Entradas, salidas y ajustes", "Kardex y valorización", "Alertas de stock bajo", "Permisos por empresa"]
+      },
+      "r02": {
+        "name": "Caso 02",
+        "category": "Espacio reservado",
+        "summary": "Aquí aparecerá el próximo proyecto publicado, con capturas, decisiones técnicas y resultados verificables."
+      },
+      "r03": {
+        "name": "Caso 03",
+        "category": "Espacio reservado",
+        "summary": "Reservado para un caso de estudio en preparación. No se publica hasta que exista material real."
+      }
+    },
+    "rail": {
+      "carousel": "carrusel",
+      "card": "proyecto",
+      "previous": "Proyecto anterior",
+      "next": "Proyecto siguiente",
+      "pause": "Pausar el carrusel",
+      "resume": "Reanudar el carrusel",
+      "paused": "En pausa",
+      "moving": "En movimiento",
+      "note": "Un producto propio en desarrollo y espacios reservados para los próximos casos publicados.",
+      "selected": "{name} seleccionado. El carrusel está en pausa.",
+      "position": "{name}, {n} de {total}",
+      "cardLabel": "{n} de {total}: {name}",
+      "reserved": "Espacio reservado",
+      "pending": "Se publicará con capturas y resultados reales.",
+      "technologies": "Tecnologías",
+      "techPending": "Stack técnico por publicar",
+      "explore": "Explorar proyecto"
+    },
+    "page": {
+      "back": "Volver a proyectos",
+      "details": "Detalles del proyecto",
+      "caveat": "Interfaz demostrativa construida en HTML: los datos son ilustrativos. Las capturas reales se publicarán cuando el producto esté listo.",
+      "features": "Funcionalidades",
+      "technologies": "Tecnologías",
+      "techPending": "El stack técnico se publicará junto con el caso de estudio.",
+      "caseStudy": "Caso de estudio",
+      "demo": "Ver demostración",
+      "product": "Ir al producto",
+      "talk": "Hablar con el equipo"
+    },
+    "demo": {
+      "label": "Vista demostrativa",
+      "kardex": "Kardex",
+      "sku": "SKU DEMO-024",
+      "product": "Caja de archivo",
+      "balance": "4 unidades",
+      "alert": "Stock bajo",
+      "menu": ["Almacenes", "Entradas", "Kardex", "Alertas", "Permisos"],
+      "columns": ["Fecha", "Movimiento", "Cantidad", "Saldo"],
+      "movements": [["03 dic", "Entrada", "+24", "24"], ["04 dic", "Salida", "−12", "12"], ["05 dic", "Salida", "−8", "4"]]
+    }
+  },
+  "Technology": {
+    "title": "Ingeniería por capas.",
+    "note": "Stack orientativo: elegimos las herramientas según el producto.",
+    "items": {
+      "arquitectura": { "name": "Arquitectura", "detail": "Dominios, APIs y eventos diseñados antes que las pantallas.", "tools": ["Modelado de dominio", "APIs REST", "Multiempresa"] },
+      "frontend": { "name": "Frontend y móvil", "detail": "Interfaces web y aplicaciones nativas o multiplataforma.", "tools": ["TypeScript", "React", "Next.js", "Flutter", "Kotlin", "Swift"] },
+      "backend": { "name": "Backend", "detail": "Servicios y lógica de negocio con pruebas y trazabilidad.", "tools": ["Node.js", "Python", "FastAPI"] },
+      "datos": { "name": "Datos", "detail": "Modelos de datos consistentes y consultas que escalan.", "tools": ["PostgreSQL", "Redis"] },
+      "infraestructura": { "name": "Infraestructura", "detail": "Contenedores, despliegues reproducibles y nube.", "tools": ["Docker", "Kubernetes", "AWS", "Google Cloud"] },
+      "integraciones": { "name": "Integraciones y APIs", "detail": "APIs REST, pasarelas de pago y servicios externos que intercambian y sincronizan datos.", "tools": ["REST", "JSON", "Webhooks", "OAuth 2.0"] },
+      "automatizacion": { "name": "Automatización", "detail": "Reportes, notificaciones y flujos administrativos que se ejecutan solos y registran cada paso.", "tools": ["Node.js", "Python", "Redis"] }
+    },
+    "figure": {
+      "label": "Arquitectura de software por capas. Usa las flechas para recorrer las capas y Enter para seleccionar una.",
+      "core": "Arquitectura",
+      "allTitle": "Arquitectura completa",
+      "allBody": "Seis capas conectadas a un mismo núcleo: pasa el cursor o selecciona una para ver cómo intercambia información."
+    }
+  },
+  "Contact": {
+    "title": ["Construyamos", "lo que sigue."],
+    "body": "Cuéntanos qué quieres construir y qué necesitas que resuelva. Te respondemos con preguntas concretas, no con una plantilla.",
+    "emailLabel": "Correo de contacto",
+    "emailPending": "Pendiente de configurar. Mientras tanto, usa el formulario.",
+    "form": {
+      "fields": { "name": "Nombre", "email": "Email", "company": "Empresa (opcional)", "type": "Tipo de proyecto", "message": "Mensaje" },
+      "errors": { "name": "Escribe tu nombre.", "email": "Escribe un email válido.", "type": "Selecciona un tipo de proyecto.", "message": "Escribe un mensaje sobre tu proyecto." },
+      "select": "Selecciona un servicio",
+      "send": "Enviar consulta",
+      "confirmed": "Formulario validado. El envío se conectará pronto y tu consulta aún no se ha enviado.",
+      "types": {
+        "web": "Desarrollo web",
+        "mobile": "Aplicación móvil",
+        "software": "Software a medida",
+        "saas": "Plataforma SaaS",
+        "automation": "Automatización de procesos",
+        "integrations": "Integraciones y APIs",
+        "design": "Diseño UI/UX",
+        "maintenance": "Mantenimiento de software",
+        "other": "Otro proyecto"
+      }
+    },
+    "or": "o, si lo prefieres",
+    "whatsapp": "Contactar por WhatsApp",
+    "whatsappNote": "Abre WhatsApp con un mensaje ya preparado.",
+    "whatsappMissing": "Pendiente de configurar: falta el número de WhatsApp."
+  },
+  "Channels": {
+    "pending": "Pendiente de configurar",
+    "newTab": " (se abre en una pestaña nueva)",
+    "kicker": "Conecta con MishiCore",
+    "title": "La tecnología nos conecta.",
+    "intro": "Conoce nuestros proyectos, novedades, procesos de desarrollo y las ideas que estamos convirtiendo en realidad.",
+    "footerLabel": "MishiCore en redes sociales",
+    "networks": {
+      "linkedin": "Novedades del estudio, decisiones técnicas y oportunidades para colaborar.",
+      "github": "Lo que publiquemos en abierto: código, ejemplos y herramientas de trabajo.",
+      "instagram": "El día a día del estudio y adelantos visuales de lo que estamos construyendo.",
+      "youtube": "Demostraciones de producto y procesos de desarrollo explicados paso a paso.",
+      "tiktok": "Ideas de software en formato corto, contadas sin tecnicismos.",
+      "facebook": "Anuncios, eventos y novedades de MishiCore para nuestra comunidad."
+    }
+  },
+  "WhatsApp": {
+    "message": "Hola, MishiCore. Tengo una idea para un proyecto y me gustaría recibir más información sobre sus servicios.",
+    "hint": "¿Tienes un proyecto en mente? Hablemos.",
+    "tip": "Hablemos de tu proyecto",
+    "tipPending": "WhatsApp: pendiente de configurar",
+    "spoken": " por WhatsApp (se abre en una pestaña nueva)"
+  },
+  "Footer": {
+    "line": "Ingeniería de software a medida.",
+    "navigation": "Secciones",
+    "legal": ["Aviso legal", "Privacidad", "Cookies"],
+    "copyright": "© 2026 MishiCore",
+    "backTop": "Volver arriba"
+  }
+}
