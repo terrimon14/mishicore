@@ -227,7 +227,7 @@
       }
     },
     "or": "o, si lo prefieres",
-    "whatsapp": "Contactar por WhatsApp",
+    "whatsapp": "Hablemos por WhatsApp",
     "whatsappNote": "Abre WhatsApp con un mensaje ya preparado.",
     "whatsappMissing": "Pendiente de configurar: falta el número de WhatsApp."
   },
@@ -238,6 +238,7 @@
     "title": "La tecnología nos conecta.",
     "intro": "Conoce nuestros proyectos, novedades, procesos de desarrollo y las ideas que estamos convirtiendo en realidad.",
     "footerLabel": "MishiCore en redes sociales",
+    "follow": "Síguenos",
     "networks": {
       "linkedin": "Novedades del estudio, decisiones técnicas y oportunidades para colaborar.",
       "github": "Lo que publiquemos en abierto: código, ejemplos y herramientas de trabajo.",
@@ -248,11 +249,11 @@
     }
   },
   "WhatsApp": {
-    "message": "Hola, MishiCore. Tengo una idea para un proyecto y me gustaría recibir más información sobre sus servicios.",
+    "message": "Hola MishiCore, quisiera información sobre sus servicios.",
     "hint": "¿Tienes un proyecto en mente? Hablemos.",
-    "tip": "Hablemos de tu proyecto",
+    "tip": "Escríbenos por WhatsApp",
     "tipPending": "WhatsApp: pendiente de configurar",
-    "spoken": " por WhatsApp (se abre en una pestaña nueva)"
+    "spoken": " (se abre en una pestaña nueva)"
   },
   "Footer": {
     "line": "Ingeniería de software a medida.",

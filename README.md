@@ -32,10 +32,10 @@ Todas están documentadas en `.env.example`. Ninguna es secreta, pero **los valo
 
 | Variable | Para qué |
 |---|---|
-| `SITE_URL` | Dominio público (`https://tu-dominio`). Se usa en canonical, hreflang, Open Graph y `sitemap.xml`. |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp empresarial: prefijo de país y número, solo dígitos. |
+| `SITE_URL` | Dominio público (`https://mishicore.com`). Se usa en canonical, hreflang, Open Graph y `sitemap.xml`. |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp empresarial: prefijo de país y número, solo dígitos (`59172899791`). El mensaje de cada idioma está en `messages/`. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Correo de contacto. |
-| `NEXT_PUBLIC_SOCIAL_*` | URL `https://` de cada red: Facebook, Instagram, TikTok, LinkedIn, GitHub y YouTube. |
+| `NEXT_PUBLIC_SOCIAL_*` | URL `https://` de cada red: Facebook, Instagram, TikTok, LinkedIn, GitHub y YouTube. Una red vacía se oculta sola. |
 
 > Next.js incrusta estas variables **al compilar**. Si cambias una en el hosting, vuelve a desplegar para que se reconstruya la web.
 

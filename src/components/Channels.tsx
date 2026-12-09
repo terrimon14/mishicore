@@ -74,19 +74,28 @@ export async function SocialHub() {
   </section>;
 }
 
-/* ───────────── Footer: compact row of official marks ───────────── */
+/* ───────────── Footer: "Síguenos" / "Follow us", a row of official marks ───────────── */
 
+/** Monochrome marks that light up amber, with a tooltip naming the platform. Only configured channels. */
 export async function FooterSocial() {
-  if (!socials.length) return null;
+  const whatsapp = await localWhatsappLink();
+  const links = [
+    ...socials.flatMap(({ id, name, url }) => url ? [{ id: id as string, name, url, path: marks[id].path }] : []),
+    ...(whatsapp ? [{ id: "whatsapp", name: "WhatsApp", url: whatsapp, path: whatsappGlyph }] : []),
+  ];
+  if (!links.length) return null;
   const t = await getTranslations("Channels");
-  const newTab = t("newTab"), pending = t("pending").toLowerCase();
-  return <ul className="social" aria-label={t("footerLabel")}>
-    {socials.map(({ id, name, url }) => <li key={id} style={brandStyle(id)}>
-      {url
-        ? <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${name}${newTab}`}><Glyph path={marks[id].path} /></a>
-        : <span className="social-pending" title={`${name}: ${pending}`}><Glyph path={marks[id].path} /><span className="sr-only">{name}: {pending}</span></span>}
-    </li>)}
-  </ul>;
+  const newTab = t("newTab");
+  return <div className="follow">
+    <p className="follow-title" id="follow-title">{t("follow")}</p>
+    <ul className="social" aria-labelledby="follow-title">
+      {links.map(({ id, name, url, path }) => <li key={id}>
+        <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${name}${newTab}`} data-id={id}>
+          <Glyph path={path} /><span className="social-tip" aria-hidden="true">{name}</span>
+        </a>
+      </li>)}
+    </ul>
+  </div>;
 }
 
 /* ───────────── Contact: email line and the WhatsApp alternative ───────────── */

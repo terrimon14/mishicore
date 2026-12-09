@@ -227,7 +227,7 @@
       }
     },
     "or": "or, if you prefer",
-    "whatsapp": "Contact us on WhatsApp",
+    "whatsapp": "Chat with us on WhatsApp",
     "whatsappNote": "Opens WhatsApp with a ready-made message.",
     "whatsappMissing": "Not configured yet: the WhatsApp number is missing."
   },
@@ -238,6 +238,7 @@
     "title": "Technology connects us.",
     "intro": "Follow our projects, news, development processes and the ideas we are turning into reality.",
     "footerLabel": "MishiCore on social media",
+    "follow": "Follow us",
     "networks": {
       "linkedin": "Studio news, technical decisions and opportunities to work together.",
       "github": "Whatever we publish in the open: code, examples and working tools.",
@@ -248,11 +249,11 @@
     }
   },
   "WhatsApp": {
-    "message": "Hello, MishiCore. I have a project in mind and would like to learn more about your services.",
+    "message": "Hello MishiCore, I would like more information about your services.",
     "hint": "Have a project in mind? Let's talk.",
-    "tip": "Let's talk about your project",
+    "tip": "Message us on WhatsApp",
     "tipPending": "WhatsApp: not configured yet",
-    "spoken": " on WhatsApp (opens in a new tab)"
+    "spoken": " (opens in a new tab)"
   },
   "Footer": {
     "line": "Custom software engineering.",

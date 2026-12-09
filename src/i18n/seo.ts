@@ -6,7 +6,7 @@ import { defaultLocale, locales, type Locale } from "./routing";
  * set SITE_URL (for example in the hosting panel) when the site has its real domain. Until then
  * the local address is used, so nothing points to an invented URL.
  */
-export const siteUrl = new URL(process.env.SITE_URL ?? "http://localhost:3000");
+export const siteUrl = new URL(process.env.SITE_URL?.trim() || "http://localhost:3000");
 
 /** canonical + hreflang alternates for a page that exists in every language. */
 export function alternates(locale: Locale, pathFor: (locale: Locale) => string): Metadata["alternates"] {
