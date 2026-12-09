@@ -12,7 +12,8 @@ anti-bots devuelve un éxito falso.
 
 | Archivo | Qué hace |
 |---|---|
-| `src/lib/contact/schema.ts` | Reglas de cada campo (Zod) y conteo de caracteres/palabras, compartidos por navegador y servidor. |
+| `src/lib/contact/schema.ts` | Reglas de cada campo (Zod), caracteres admitidos por campo (`CHARS`) y conteo de caracteres/palabras: una sola fuente para navegador y servidor. |
+| `src/lib/contact/input.ts` | Filtro en vivo de cada edición (teclado, pegado, autocompletado, teclado móvil) y posición del cursor. |
 | `src/app/api/contact/route.ts` | Endpoint: origen, tamaño, honeypot, límites, validación, Turnstile, duplicados, cuotas y envío. |
 | `src/lib/contact/guard.ts` | Límites en memoria acotada: por visitante, por remitente, globales, concurrencia, duplicados e IP de confianza. |
 | `src/lib/contact/turnstile.ts` | Verificación del token con Siteverify (servidor). |
@@ -158,17 +159,33 @@ almacén compartido (Redis o base de datos), fuera del alcance actual.
 
 | Campo | Reglas |
 |---|---|
-| Nombre | 2–60 caracteres. Letras de cualquier idioma con tildes y marcas, unidas por espacio, `'`, `’`, `-`, `·` o el punto de una inicial (`J. R. Martínez`). |
-| Correo | Máximo 254. Formato de Zod; se rechaza cualquier salto de línea (inyección de cabeceras). |
-| Empresa | Opcional, máximo 80. Letras, números, espacio y `. , & ' ’ " ! ? ( ) - / + # : @ _ · ° º ª ® © ™`. |
+| Nombre | 2–60 caracteres. Letras de cualquier idioma con tildes y marcas, unidas por espacio, `'`, `’`, `-`, `·` o el punto de una inicial (`J. R. Martínez`). Sin números, emojis ni símbolos. |
+| Correo | Máximo 254. Formato de Zod (letras y números ASCII, `. _ ' + -`, una sola `@`, dominio con punto) y etiquetas de dominio de 1–63 caracteres que no empiezan ni terminan en guion. Se rechaza cualquier salto de línea (inyección de cabeceras). |
+| Empresa | Opcional, máximo 80. Letras, números, espacio y `. , - ' ’ & ( )`, con al menos una letra o número (`MishiCore S.R.L.`, `Empresa 360`, `García & Asociados`). |
 | Tipo | Uno de los servicios de la web u «Otro». |
-| Mensaje | 10–1500 caracteres y máximo 200 palabras. Letras, números, puntuación, monedas, signos matemáticos, `^ ` ° © ® ™ № ✓`, saltos de línea. Sin etiquetas HTML ni emojis. |
+| Mensaje | 10–1500 caracteres y máximo 200 palabras. Letras, números, puntuación, monedas, signos matemáticos, `^ ` ° © ® ™ № ✓`, saltos de línea. Sin etiquetas HTML ni emojis. Al menos 3 letras (no solo números, símbolos o espacios). Sin repeticiones abusivas: un mismo carácter 6+ veces seguidas (`!!!!!!`, `aaaaaa`; los dígitos no cuentan, `1000000` vale), un trozo de 2–4 letras 6+ veces (`jajajajajaja`) o una palabra 5+ veces seguidas. |
 
 - Todo se normaliza a Unicode NFC; los caracteres se cuentan como puntos de código, igual en el
   contador del navegador y en el servidor.
 - Se rechazan caracteres de control e invisibles: anchura cero, marcas y aislamientos de
   dirección (U+202A–202E, U+2066–2069), BOM, guion blando. En el código están escritos como escapes.
 - Nada se corta al pegar: si un campo supera su límite, se avisa en el acto y no se envía.
+
+### Restricción en vivo (navegador)
+
+- Cada edición pasa por `filterInput` (`src/lib/contact/input.ts`): al escribir, pegar, con
+  teclados móviles y con el autocompletado. Nombre, empresa y mensaje **quitan** los caracteres
+  que su campo no admite (los mismos conjuntos que comprueba el servidor) y avisan bajo el campo.
+- El correo **nunca se reescribe**: quitar un carácter de una dirección pegada podría dejar otra
+  dirección válida. Solo se quitan los espacios de alrededor; cualquier otra cosa no admitida
+  rechaza la edición entera y se conserva lo que había, con aviso.
+- El cursor queda justo detrás de lo escrito. Durante una composición IME (tildes con tecla
+  muerta, chino, japonés…) no se filtra nada; se filtra al terminar la composición.
+- Errores: los que más texto no puede arreglar (etiquetas HTML, repeticiones, pasarse del
+  límite, una segunda `@`) salen al instante; el resto, al salir del campo, para no marcar como
+  error algo que se está escribiendo (`Ana-` camino de `Ana-María`, `usuario@`).
+- El botón de envío se desactiva mientras algún campo muestra un error.
+- El servidor repite todas las comprobaciones: el filtro del navegador es comodidad, no seguridad.
 - El HTML se escapa antes de la plantilla del correo; el visitante va solo en Reply-To.
 
 ## Honeypot
@@ -203,6 +220,7 @@ claves o conexión con Cloudflare.
 
 ## Pruebas automáticas
 
-`node tests/contact/run.mjs` compila nada: arranca la app ya compilada (`npm run build` antes) con
-servidores simulados de Turnstile y SMTP en `127.0.0.1` y no envía correos reales. Ver
-`tests/contact/README.md`.
+`node tests/contact/run.mjs` compila la app con una clave de prueba y la arranca con servidores
+simulados de Turnstile y SMTP en `127.0.0.1`; no envía correos reales. `node tests/contact/input.mjs`
+prueba el filtro en vivo (escritura, pegado, autocompletado, IME, cursor) con el código real del
+proyecto. Ver `tests/contact/README.md`.

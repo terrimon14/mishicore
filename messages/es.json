@@ -211,11 +211,11 @@
     "form": {
       "fields": { "name": "Nombre", "email": "Email", "company": "Empresa (opcional)", "type": "Tipo de proyecto", "message": "Mensaje" },
       "errors": {
-        "name": { "required": "Escribe tu nombre.", "length": "El nombre debe tener entre 2 y 60 caracteres.", "chars": "Usa letras, espacios, apóstrofes, guiones o el punto de una inicial." },
-        "email": { "required": "Escribe tu correo electrónico.", "format": "Escribe un correo válido, por ejemplo nombre@empresa.com.", "length": "El correo no puede superar los 254 caracteres." },
-        "company": { "length": "Máximo 80 caracteres.", "chars": "Usa letras, números y signos habituales (. , & - ( ) / + # ! ® ™)." },
+        "name": { "required": "Escribe tu nombre.", "length": "El nombre debe tener entre 2 y 60 caracteres.", "chars": "Usa solo letras, espacios, guiones, apóstrofes o el punto de una inicial.", "blocked": "Se quitaron caracteres no permitidos: el nombre no admite números, emojis ni símbolos." },
+        "email": { "required": "Escribe tu correo electrónico.", "format": "Escribe un correo válido, por ejemplo nombre@empresa.com.", "length": "El correo no puede superar los 254 caracteres.", "blocked": "No se aceptó ese texto: el correo no puede llevar espacios, emojis, tildes ni símbolos no válidos." },
+        "company": { "length": "Máximo 80 caracteres.", "chars": "Usa letras, números, espacios y . , - ' & ( ).", "blocked": "Se quitaron caracteres no permitidos: usa letras, números, espacios y . , - ' & ( )." },
         "type": { "required": "Selecciona un tipo de proyecto." },
-        "message": { "required": "Escribe un mensaje sobre tu proyecto.", "short": "Cuéntanos un poco más: mínimo 10 caracteres.", "long": "Máximo 1500 caracteres.", "words": "Máximo 200 palabras.", "html": "Escribe el mensaje como texto, sin etiquetas HTML.", "chars": "Hay caracteres no permitidos, como emojis o caracteres invisibles." }
+        "message": { "required": "Escribe un mensaje sobre tu proyecto.", "short": "Cuéntanos un poco más: mínimo 10 caracteres.", "long": "Máximo 1500 caracteres.", "words": "Máximo 200 palabras.", "html": "Escribe el mensaje como texto, sin etiquetas HTML.", "chars": "Hay caracteres no permitidos, como emojis o caracteres invisibles.", "blocked": "Se quitaron emojis o caracteres no permitidos.", "letters": "Escribe tu mensaje con palabras: no puede ser solo números, símbolos o espacios.", "repeated": "Evita repetir tantas veces seguidas el mismo carácter o la misma palabra." }
       },
       "select": "Selecciona un servicio",
       "send": "Enviar consulta",

@@ -211,11 +211,11 @@
     "form": {
       "fields": { "name": "Name", "email": "Email", "company": "Company (optional)", "type": "Project type", "message": "Message" },
       "errors": {
-        "name": { "required": "Please enter your name.", "length": "Your name must be between 2 and 60 characters.", "chars": "Use letters, spaces, apostrophes, hyphens or an initial's full stop." },
-        "email": { "required": "Please enter your email address.", "format": "Please enter a valid email, for example name@company.com.", "length": "The email cannot be longer than 254 characters." },
-        "company": { "length": "80 characters maximum.", "chars": "Use letters, numbers and common signs (. , & - ( ) / + # ! ® ™)." },
+        "name": { "required": "Please enter your name.", "length": "Your name must be between 2 and 60 characters.", "chars": "Use only letters, spaces, hyphens, apostrophes or an initial's full stop.", "blocked": "Characters removed: a name cannot contain numbers, emoji or symbols." },
+        "email": { "required": "Please enter your email address.", "format": "Please enter a valid email, for example name@company.com.", "length": "The email cannot be longer than 254 characters.", "blocked": "That text was not accepted: an email cannot contain spaces, emoji, accents or invalid symbols." },
+        "company": { "length": "80 characters maximum.", "chars": "Use letters, numbers, spaces and . , - ' & ( ).", "blocked": "Characters removed: use letters, numbers, spaces and . , - ' & ( )." },
         "type": { "required": "Please select a project type." },
-        "message": { "required": "Please write a message about your project.", "short": "Tell us a little more: 10 characters minimum.", "long": "1,500 characters maximum.", "words": "200 words maximum.", "html": "Please write plain text, without HTML tags.", "chars": "Some characters are not allowed, such as emoji or invisible characters." }
+        "message": { "required": "Please write a message about your project.", "short": "Tell us a little more: 10 characters minimum.", "long": "1,500 characters maximum.", "words": "200 words maximum.", "html": "Please write plain text, without HTML tags.", "chars": "Some characters are not allowed, such as emoji or invisible characters.", "blocked": "Emoji or characters that are not allowed were removed.", "letters": "Write your message in words: it cannot be only numbers, symbols or spaces.", "repeated": "Avoid repeating the same character or word so many times in a row." }
       },
       "select": "Select a service",
       "send": "Send inquiry",

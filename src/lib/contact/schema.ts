@@ -59,13 +59,69 @@ const HTML_TAG = /<[/!?]?[a-z]|<!--/iu;
  * (' or ’), hyphen, Catalan middle dot (Gabriel·la) or an initial's full stop ("J. R. Martínez").
  */
 const NAME = /^\p{L}[\p{L}\p{M}]*(?:(?:[ '’·-]|\. ?)\p{L}[\p{L}\p{M}]*)*\.?$/u;
-/** Letters, numbers, spaces and the usual business signs: "MishiCore S.R.L.", "A&B Ltda.", "Yahoo!", "Café (Sucre) #2", "Marca®". */
-const COMPANY = /^[\p{L}\p{M}\p{N} .,&'’"!?()\-/+#:@_·°ºª®©™]*$/u;
 /**
- * Message: letters, numbers, spaces and line breaks, punctuation, currency and maths signs
- * (+ = < > ± × ÷ ← →), plus ^ ` ° © ® ™ № ✓ ✔. No emoji, pictographs or control codes.
+ * The characters each field accepts at all, one character at a time (regex class bodies). The form
+ * drops anything else as it is typed, pasted or autofilled (the email field refuses the whole
+ * change instead), and the server checks the same sets again: one source of truth for both.
  */
-const MESSAGE = /^[\p{L}\p{M}\p{N}\p{P}\p{Zs}\p{Sc}\p{Sm}\n\t^`´¨°©®™№℃✓✔]*$/u;
+const CHARS = {
+  /** Letters of any language with their accents, space, apostrophes, hyphen, an initial's full stop, Catalan middle dot. */
+  name: String.raw`\p{L}\p{M} '’.·\-`,
+  /** Letters, numbers, space and . , - ' & ( ): "MishiCore S.R.L.", "Empresa 360", "García & Asociados". */
+  company: String.raw`\p{L}\p{M}\p{N} .,'’&()\-`,
+  /** Exactly what the email check (Zod) accepts: ASCII letters and digits, . _ ' + - and @. */
+  email: String.raw`A-Za-z0-9._'+@\-`,
+  /**
+   * Letters, numbers, spaces and line breaks, punctuation (¿? ¡! . , ; : « » " ( ) / % * & # @ …),
+   * currency and maths signs (+ = < > ± × ÷ ← →), plus ^ ` ´ ¨ ° © ® ™ № ℃ ✓ ✔.
+   * No emoji, pictographs, control codes or invisible characters.
+   */
+  message: String.raw`\p{L}\p{M}\p{N}\p{P}\p{Zs}\p{Sc}\p{Sm}\n\t^` + "`" + "´¨°©®™№℃✓✔",
+} as const;
+type FilteredField = keyof typeof CHARS;
+const only = (field: FilteredField) => new RegExp(`^[${CHARS[field]}]*$`, "u");
+const outside = (field: FilteredField) => new RegExp(`[^${CHARS[field]}]`, "gu");
+
+const COMPANY = only("company");
+const MESSAGE = only("message");
+const EMAIL_CHARS = only("email");
+
+/**
+ * Typed or pasted text with the characters its field does not accept removed; `blocked` says
+ * whether anything was removed, so the form can say so. (Email works differently: acceptEmailInput.)
+ */
+export function keepAllowed(field: "name" | "company" | "message", text: string) {
+  const value = text.replace(outside(field), "");
+  return { value, blocked: value !== text };
+}
+
+/**
+ * Email input is never rewritten character by character: removing a character from a pasted
+ * address could leave a different, valid address. Whitespace around it is dropped (the address
+ * stays the same); anything else not allowed refuses the whole change (null).
+ */
+export function acceptEmailInput(text: string): string | null {
+  const value = text.trim();
+  return EMAIL_CHARS.test(value) ? value : null;
+}
+
+/**
+ * Abuse patterns: one character 6+ times in a row ("!!!!!!", "aaaaaa"; digits are exempt, so
+ * 1000000 is fine), a 2–4 letter chunk 6+ times ("jajajajajaja"), one word 5+ times in a row.
+ */
+const REPEATED = [
+  /([^\s\p{N}])\1{5,}/u,
+  /(\p{L}{2,4})\1{5,}/iu,
+  /(?<![\p{L}\p{M}])(\p{L}[\p{L}\p{M}]*)(?:\s+\1(?![\p{L}\p{M}])){4,}/iu,
+];
+/** A message must say something in words: at least this many letters (not only numbers, symbols or spaces). */
+const MIN_LETTERS = 3;
+const letterCount = (value: string) => value.match(/\p{L}/gu)?.length ?? 0;
+/** Domain labels of 1–63 characters that neither start nor end with a hyphen. */
+const validDomain = (email: string) => {
+  const domain = email.split("@")[1];
+  return !domain || domain.split(".").every(label => label.length > 0 && label.length <= 63 && !label.startsWith("-") && !label.endsWith("-"));
+};
 
 const name = z.string()
   .transform(prepareLine)
@@ -82,14 +138,17 @@ const email = z.string()
     .min(1, "required")
     .max(LIMITS.email.max, "length")
     .refine(value => !CONTROL.test(value), "format")
-    .pipe(z.email("format")));
+    .pipe(z.email("format"))
+    .refine(validDomain, "format"));
 
 const company = z.string()
   .transform(prepareLine)
   .pipe(z.string()
     .refine(value => charCount(value) <= LIMITS.company.max, "length")
     .refine(value => !CONTROL.test(value) && !HTML_TAG.test(value), "chars")
-    .regex(COMPANY, "chars"));
+    .regex(COMPANY, "chars")
+    // Not only punctuation: a company name has at least one letter or number.
+    .refine(value => value === "" || /[\p{L}\p{N}]/u.test(value), "chars"));
 
 const type = z.string().refine(
   (value): value is (typeof projectTypeIds)[number] => (projectTypeIds as readonly string[]).includes(value),
@@ -104,7 +163,9 @@ const message = z.string()
     .refine(value => charCount(value) <= LIMITS.message.maxChars, "long")
     .refine(value => countWords(value) <= LIMITS.message.maxWords, "words")
     .refine(value => !HTML_TAG.test(value), "html")
-    .refine(value => !CONTROL_EXCEPT_LINES.test(value) && MESSAGE.test(value), "chars"));
+    .refine(value => !CONTROL_EXCEPT_LINES.test(value) && MESSAGE.test(value), "chars")
+    .refine(value => letterCount(value) >= MIN_LETTERS, "letters")
+    .refine(value => !REPEATED.some(pattern => pattern.test(value)), "repeated"));
 
 export const contactSchema = z.object({ name, email, company: company.optional().default(""), type, message });
 

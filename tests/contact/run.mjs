@@ -121,6 +121,24 @@ async function expect(label, body, status, test, options) {
   return result;
 }
 const phase = title => console.log(`\n── ${title} ──`);
+/**
+ * Realistic text of exactly `n` characters (or `n` words), built from varied words so it trips
+ * none of the repetition rules. Options: accented words, or words with letters outside the BMP.
+ */
+function fill(n, { words = false, accents = false, astral = false } = {}) {
+  // Short words for a word count (200 stay under 1500 characters), long ones for a character count
+  // (1500 characters stay under 200 words).
+  const pool = words ? ["web", "app", "menú", "pago", "datos", "ruta", "panel", "stock", "venta"]
+    : astral ? ["𝒜utomatización", "plataforma𝒷", "integración", "𝒞atálogos", "inventario"]
+    : accents ? ["facturación", "catálogo", "integración", "módulo", "automatización", "página", "envío"]
+    : ["plataforma", "inventario", "facturación", "integración", "reportería", "automatizar", "comercio"];
+  const out = [];
+  for (let i = 0; out.join(" ").length < n * 2 + 20 || out.length < n; i++) out.push(pool[(i * 7) % pool.length] + (i % 3 ? "" : "s"));
+  if (words) return out.slice(0, n).join(" ");
+  const chars = Array.from(out.join(" ")).slice(0, n);
+  if (chars.at(-1) === " ") chars[chars.length - 1] = "a";
+  return chars.join("");
+}
 
 try {
   /* ── A. The 35 original cases (SMTP not configured), plus Unicode and counting ── */
@@ -147,9 +165,9 @@ try {
     ["17 type missing", { ...v(), type: undefined }, 422, j => j.fields.type === "required"],
     ["18 message 9 chars", { ...v(), message: "Hola, web" }, 422, j => j.fields.message === "short"],
     ["19 message 201 words", { ...v(), message: Array(201).fill("ok").join(" ") }, 422, j => j.fields.message === "words"],
-    ["20 message 200 words ok", { ...v(), message: Array(200).fill("web").join(" ") }, 503],
+    ["20 message 200 words ok (varied words: one word 200 times is now abuse)", { ...v(), message: fill(200, { words: true }) }, 503],
     ["21 message 1501 chars", { ...v(), message: "a".repeat(1501) }, 422, j => j.fields.message === "long"],
-    ["22 message 1500 chars ok", { ...v(), message: "a".repeat(1500) }, 503],
+    ["22 message 1500 chars ok (varied text: one letter 1500 times is now abuse)", { ...v(), message: fill(1500) }, 503],
     ["23 message <script>", { ...v(), message: "Hola <script>alert(1)</script> equipo" }, 422, j => j.fields.message === "html"],
     ["24 message emoji", { ...v(), message: "Queremos una app 🚀 para inventario" }, 422, j => j.fields.message === "chars"],
     ["25 message control char", { ...v(), message: "Hola equipo\u0007, una consulta" }, 422, j => j.fields.message === "chars"],
@@ -176,26 +194,58 @@ try {
     check("35 GET → 405", get.status === 405, String(get.status));
   }
 
-  const nfd = "é"; // "é" as e + combining accent: 2 UTF-16 units, 1 character after NFC
-  const astral = "\u{1D49C}"; // MATHEMATICAL SCRIPT CAPITAL A: a letter outside the BMP (2 UTF-16 units)
+  const nfd = "\u{301}"; // combining acute accent: "e" + this is "é" in 2 UTF-16 units, 1 character after NFC
   const unicode = [
-    ["U1 name with zero-width space", { ...v(), name: "Ana​María" }, 422, j => j.fields.name === "chars"],
-    ["U2 name with RTL override", { ...v(), name: "Ana ‮aíraM" }, 422, j => j.fields.name === "chars"],
-    ["U3 email with zero-width space", { ...v(), email: "ana​@empresa.test" }, 422, j => j.fields.email === "format"],
-    ["U4 company with bidi isolate", { ...v(), company: "ACME⁧ S.A." }, 422, j => j.fields.company === "chars"],
-    ["U5 message with RTL override", { ...v(), message: "Necesito una web ‮etnegru" }, 422, j => j.fields.message === "chars"],
-    ["U6 message with bidi isolate", { ...v(), message: "Necesito una web ⁦urgente⁩ ya" }, 422, j => j.fields.message === "chars"],
+    ["U1 name with zero-width space", { ...v(), name: "Ana\u{200B}María" }, 422, j => j.fields.name === "chars"],
+    ["U2 name with RTL override", { ...v(), name: "Ana \u{202E}aíraM" }, 422, j => j.fields.name === "chars"],
+    ["U3 email with zero-width space", { ...v(), email: "ana\u{200B}@empresa.test" }, 422, j => j.fields.email === "format"],
+    ["U4 company with bidi isolate", { ...v(), company: "ACME\u{2067} S.A." }, 422, j => j.fields.company === "chars"],
+    ["U5 message with RTL override", { ...v(), message: "Necesito una web \u{202E}etnegru" }, 422, j => j.fields.message === "chars"],
+    ["U6 message with bidi isolate", { ...v(), message: "Necesito una web \u{2066}urgente\u{2069} ya" }, 422, j => j.fields.message === "chars"],
     ["U7 message with a BOM inside (a leading one is trimmed away)", { ...v(), message: "Necesito una\uFEFF web corporativa" }, 422, j => j.fields.message === "chars"],
-    ["U8 message with soft hyphen", { ...v(), message: "Necesito una web corpo­rativa" }, 422, j => j.fields.message === "chars"],
-    ["N1 name 60 decomposed accents (120 UTF-16 units) ok", { ...v(), name: nfd.repeat(60) }, 503],
-    ["N2 name 61 decomposed accents → length", { ...v(), name: nfd.repeat(61) }, 422, j => j.fields.name === "length"],
-    ["N3 message 1500 decomposed accents ok", { ...v(), message: nfd.repeat(1500) }, 503],
-    ["N4 message 1501 decomposed accents → long", { ...v(), message: nfd.repeat(1501) }, 422, j => j.fields.message === "long"],
-    ["N5 message 1500 astral letters (3000 units) ok", { ...v(), message: astral.repeat(1500) }, 503],
+    ["U8 message with soft hyphen", { ...v(), message: "Necesito una web corpo\u{AD}rativa" }, 422, j => j.fields.message === "chars"],
+    ["N1 name 60 decomposed accents (120 UTF-16 units) ok", { ...v(), name: ("e" + nfd).repeat(60) }, 503],
+    ["N2 name 61 decomposed accents → length", { ...v(), name: ("e" + nfd).repeat(61) }, 422, j => j.fields.name === "length"],
+    ["N3 message 1500 decomposed-accent characters ok", { ...v(), message: fill(1500, { accents: true }).normalize("NFD") }, 503],
+    ["N4 message 1501 decomposed-accent characters → long", { ...v(), message: fill(1501, { accents: true }).normalize("NFD") }, 422, j => j.fields.message === "long"],
+    ["N5 message 1500 characters with astral letters (more UTF-16 units) ok", { ...v(), message: fill(1500, { astral: true }) }, 503],
     ["N6 message with CRLF line breaks ok", { ...v(), message: "Línea uno del pedido\r\nLínea dos\r\nLínea tres" }, 503],
     ["N7 message with © ® ™ → ± × ok", { ...v(), message: "Marca® y logo© de Café™ → precio ±10% × 2 ✓" }, 503],
     ["N8 name with initials and middle dot ok", { ...v(), name: "J. R. Gabriel·la Martínez" }, 503],
-    ["N9 company Yahoo! & Co. #2 ok", { ...v(), company: "Yahoo! & Co. (Sucre) #2 Marca®" }, 503],
+    ["N9 company with ! # ® now refused (only . , - ' & ( ) allowed)", { ...v(), company: "Yahoo! & Co. (Sucre) #2 Marca®" }, 422, j => j.fields.company === "chars"],
+    // Live-restriction rules (shared with the form), checked again by the server.
+    ["R1 name with $ % # @ * =", { ...v(), name: "Ana$%#@*=" }, 422, j => j.fields.name === "chars"],
+    ["R2 name with digits inside", { ...v(), name: "Ana 3 Pérez" }, 422, j => j.fields.name === "chars"],
+    ["R3 company MishiCore S.R.L. ok", { ...v(), company: "MishiCore S.R.L." }, 503],
+    ["R4 company Empresa 360 ok", { ...v(), company: "Empresa 360" }, 503],
+    ["R5 company García & Asociados ok", { ...v(), company: "García & Asociados" }, 503],
+    ["R6 company O’Higgins (Sucre), S.A. ok", { ...v(), company: "O’Higgins (Sucre), S.A." }, 503],
+    ["R7 company with $", { ...v(), company: "ACME $" }, 422, j => j.fields.company === "chars"],
+    ["R8 company with % * =", { ...v(), company: "A=B 50% *" }, 422, j => j.fields.company === "chars"],
+    ["R9 company with braces", { ...v(), company: "{ACME}" }, 422, j => j.fields.company === "chars"],
+    ["R10 company with emoji", { ...v(), company: "ACME 🚀" }, 422, j => j.fields.company === "chars"],
+    ["R11 company only punctuation", { ...v(), company: "..." }, 422, j => j.fields.company === "chars"],
+    ["R12 email usuario+trabajo@gmail.com ok", { ...v(), email: "usuario+trabajo@gmail.com" }, 503],
+    ["R13 email o'brien.d-x_y@sub.dominio.bo ok", { ...v(), email: "o'brien.d-x_y@sub.dominio.bo" }, 503],
+    ["R14 email with two @ in a row", { ...v(), email: "a@@empresa.com" }, 422, j => j.fields.email === "format"],
+    ["R15 email with two @", { ...v(), email: "a@b@empresa.com" }, 422, j => j.fields.email === "format"],
+    ["R16 email without domain dot", { ...v(), email: "ana@empresa" }, 422, j => j.fields.email === "format"],
+    ["R17 email domain label ending in hyphen", { ...v(), email: "ana@empresa-.com" }, 422, j => j.fields.email === "format"],
+    ["R18 email domain label starting with hyphen", { ...v(), email: "ana@-empresa.com" }, 422, j => j.fields.email === "format"],
+    ["R19 email with a space inside", { ...v(), email: "ana perez@empresa.com" }, 422, j => j.fields.email === "format"],
+    ["R20 email with emoji", { ...v(), email: "ana😀@empresa.com" }, 422, j => j.fields.email === "format"],
+    ["R21 email with a domain label over 63 chars", { ...v(), email: `ana@${"d".repeat(64)}.com` }, 422, j => j.fields.email === "format"],
+    ["R22 message only symbols", { ...v(), message: "$ %% ¡¿ !! ?? ++ ==" }, 422, j => j.fields.message === "letters"],
+    ["R23 message only numbers", { ...v(), message: "1234567890 123" }, 422, j => j.fields.message === "letters"],
+    ["R24 message only numbers and symbols", { ...v(), message: "100 $ + 200 % = 300 !" }, 422, j => j.fields.message === "letters"],
+    ["R25 message only spaces", { ...v(), message: "            " }, 422, j => j.fields.message === "required"],
+    ["R26 message with !!!!!!!!", { ...v(), message: "Hola equipo!!!!!!!! necesito ayuda" }, 422, j => j.fields.message === "repeated"],
+    ["R27 message with aaaaaaa", { ...v(), message: "aaaaaaa necesito una web" }, 422, j => j.fields.message === "repeated"],
+    ["R28 message with jajajajajajaja", { ...v(), message: "jajajajajajaja necesito una web" }, 422, j => j.fields.message === "repeated"],
+    ["R29 message with one word 5 times in a row", { ...v(), message: "web web web web web por favor" }, 422, j => j.fields.message === "repeated"],
+    ["R30 message with 1000000 and short repeats ok", { ...v(), message: "Presupuesto 1000000 Bs, plazo 3 meses... ¿Es posible?? Gracias!!" }, 503],
+    ["R31 message with commercial signs ok", { ...v(), message: "¡Urgente! Precio: $500 – 50% (aprox.) → entrega 2×; IVA ±13% «stock» #3 @equipo" }, 503],
+    ["R32 message with <b> tag", { ...v(), message: "Hola <b>equipo</b>, una web" }, 422, j => j.fields.message === "html"],
   ];
   for (const [label, body, status, test, options] of unicode) await expect(label, body, status, test, options);
   await stopApp();

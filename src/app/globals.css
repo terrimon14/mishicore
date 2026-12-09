@@ -924,9 +924,10 @@ li[data-current] .service-marker { rotate: 90deg; border-color: var(--amber); co
 .form-status[data-kind="sending"] { color: var(--muted); }
 
 /* Contact form: error and counter row, live counter, honeypot, sending and success states. */
-.field-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px 16px; }
-.field-foot .field-error { flex: 1 1 auto; }
-.field-counter { display: flex; flex: none; gap: 6px; padding-top: 5px; font: 500 .75rem/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.field-foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 16px; }
+/* A warning narrower than ~14rem beside the counter takes its own line (phones); the counter stays right. */
+.field-foot .field-error { flex: 1 1 14rem; }
+.field-counter { display: flex; flex: none; margin-left: auto; gap: 6px; padding-top: 5px; font: 500 .75rem/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .field-counter [data-over] { color: var(--amber); }
 .field [aria-invalid="true"] { background: color-mix(in srgb, var(--amber) 4%, var(--coal)); }
 .field-error:not(:empty) { animation: error-in 200ms var(--ease-out); }

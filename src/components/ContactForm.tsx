@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type CompositionEvent, type FormEvent } from "react";
 import { projectTypeIds } from "@/content/site";
 import type { Dictionary } from "@/i18n/dictionary";
 import {
   contactSchema, fieldErrors, LIMITS, measureMessage, overLimit, validateField,
   type ContactError, type ContactField, type ContactResponse, type FieldErrors,
 } from "@/lib/contact/schema";
+import { filterInput } from "@/lib/contact/input";
 import { turnstileSiteKey } from "@/lib/contact/turnstile-keys";
 import Icon from "./Icon";
 import TurnstileWidget from "./TurnstileWidget";
@@ -32,6 +33,10 @@ const pageLocale = () => (document.documentElement.lang === "en" ? "en" : "es");
 const defaultLocale = () => "es";
 const empty: Values = { name: "", email: "", company: "", type: "", message: "" };
 const autoComplete: Partial<Record<ContactField, string>> = { name: "name", email: "email", company: "organization" };
+type TextControl = HTMLInputElement | HTMLTextAreaElement;
+/** Error codes that further typing cannot fix, shown while the visitor is still in the field. ("chars" is not one:
+ * disallowed characters never reach the value, so it only means an unfinished shape such as "Ana-" mid-"Ana-María".) */
+const IMMEDIATE = new Set(["html", "repeated"]);
 
 /**
  * Contact form. Validates as the visitor goes (the same rules and counts as the server), never
@@ -50,6 +55,8 @@ export default function ContactForm({ copy, whatsappUrl, email }: {
   const siteKey = turnstileSiteKey();
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<FieldErrors>({});
+  /** "Characters removed / edit refused" notices, shown under the field until the visitor leaves it. */
+  const [notices, setNotices] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>(
     siteKey ? { kind: "idle" } : { kind: "error", message: copy.status.unavailable, alternative: true });
   const [trap, setTrap] = useState("");
@@ -60,6 +67,15 @@ export default function ContactForm({ copy, whatsappUrl, email }: {
   const successRef = useRef<HTMLDivElement>(null);
   const captchaRef = useRef<HTMLDivElement>(null);
   const inFlight = useRef(false);
+  /** Cursor to restore once React has written a filtered value back to its field. */
+  const pendingCaret = useRef<{ target: TextControl; caret: number } | null>(null);
+  // Runs in the same commit as the value change, before the next keystroke can arrive.
+  useLayoutEffect(() => {
+    const pending = pendingCaret.current;
+    if (!pending) return;
+    pendingCaret.current = null;
+    if (document.activeElement === pending.target) pending.target.setSelectionRange(pending.caret, pending.caret);
+  });
 
   useEffect(() => { if (status.kind === "success") successRef.current?.focus(); }, [status.kind]);
   const pendingCaptcha = copy.status.captchaPending;
@@ -72,6 +88,8 @@ export default function ContactForm({ copy, whatsappUrl, email }: {
   const { words, chars } = measureMessage(values.message);
   const overWords = words > LIMITS.message.maxWords;
   const overChars = chars > LIMITS.message.maxChars;
+  /** Sending is locked while any field shows an error. */
+  const hasErrors = Object.values(errors).some(Boolean);
 
   const errorText = (field: ContactField, code?: string) => {
     if (!code) return "";
@@ -79,17 +97,49 @@ export default function ContactForm({ copy, whatsappUrl, email }: {
     return messages[code] ?? Object.values(messages)[0];
   };
 
-  function change(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
-    const field = event.target.name as ContactField;
-    const value = event.target.value;
+  /**
+   * Every edit (typing, pasting, mobile keyboards, autofill) passes through the field's allowed
+   * characters before it is kept. Name, company and message drop what is not allowed; email refuses
+   * the whole edit instead of rewriting an address. Either way a notice says so, and the cursor
+   * stays where the visitor was typing. While an IME composes (accents, CJK…) nothing is filtered;
+   * the composed text is checked when composition ends.
+   */
+  function apply(target: TextControl, raw: string) {
+    const field = target.name as ContactField;
+    const { value, blocked, caret } = filterInput(field, raw, values[field], target.selectionStart ?? raw.length);
     setValues(current => ({ ...current, [field]: value }));
-    // Once a field shows an error it is re-checked on every keystroke, so the message clears as soon
-    // as it is fixed. A value past its maximum (typed or pasted) says so at once: nothing is cut.
-    if (errors[field] || overLimit(field, value)) setErrors(current => ({ ...current, [field]: validateField(field, value) }));
+    // The notice stays until the visitor leaves the field, so fast typing does not hide it at once.
+    if (blocked && !notices[field]) setNotices(current => ({ ...current, [field]: "blocked" }));
+    if (caret !== null) pendingCaret.current = { target, caret };
+    // Errors that more typing cannot fix show at once (markup, repetition, over the
+    // limit, a second @); the rest wait for the field to lose focus. A field already showing an
+    // error is re-checked on every edit, so the message clears as soon as it is fixed.
+    const code = validateField(field, value);
+    const definite = (code && IMMEDIATE.has(code)) || overLimit(field, value) || (field === "email" && value.split("@").length > 2);
+    if (errors[field] || definite) setErrors(current => ({ ...current, [field]: code }));
     if (status.kind === "error" && siteKey) setStatus({ kind: "idle" });
   }
 
+  function change(event: ChangeEvent<TextControl | HTMLSelectElement>) {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement) {
+      setValues(current => ({ ...current, [target.name]: target.value }));
+      if (errors[target.name as ContactField]) setErrors(current => ({ ...current, [target.name]: validateField(target.name as ContactField, target.value) }));
+      return;
+    }
+    const field = target.name as ContactField;
+    // Mid-composition: keep the raw text so the IME is not interrupted; checked on compositionend.
+    if ((event.nativeEvent as InputEvent).isComposing) { setValues(current => ({ ...current, [field]: target.value })); return; }
+    apply(target, target.value);
+  }
+
+  function compositionEnd(event: CompositionEvent<HTMLElement>) {
+    const target = event.currentTarget;
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) apply(target, target.value);
+  }
+
   function blur(field: ContactField) {
+    if (notices[field]) setNotices(current => ({ ...current, [field]: undefined }));
     // Empty optional or untouched fields stay quiet until the visitor submits.
     if (!values[field] && !errors[field]) return;
     setErrors(current => ({ ...current, [field]: validateField(field, values[field]) }));
@@ -176,17 +226,20 @@ export default function ContactForm({ copy, whatsappUrl, email }: {
           const id = `field-${name}`;
           const describedBy = name === "message" ? `error-${name} counter-${name}` : `error-${name}`;
           const props = {
-            name, id, value: values[name], onChange: change, onBlur: () => blur(name),
+            name, id, value: values[name], onChange: change, onBlur: () => blur(name), onCompositionEnd: compositionEnd,
             required: name !== "company", "aria-invalid": Boolean(errors[name]), "aria-describedby": describedBy,
           };
           return <div className={name === "message" ? "field field-wide" : "field"} key={name}>
             <label htmlFor={id}>{label}</label>
             {name === "message" ? <textarea {...props} rows={5} /> :
               name === "type" ? <select {...props}><option value="">{copy.select}</option>{projectTypeIds.map(type => <option key={type} value={type}>{copy.types[type]}</option>)}</select> :
-              <input {...props} type={name === "email" ? "email" : "text"} inputMode={name === "email" ? "email" : undefined}
-                autoComplete={autoComplete[name]} spellCheck={name === "email" ? false : undefined} />}
+              // Email is a text input with the email keyboard: type="email" exposes no cursor position,
+              // which the live filter needs to keep the caret where the visitor is typing.
+              <input {...props} type="text" inputMode={name === "email" ? "email" : undefined}
+                autoComplete={autoComplete[name]} spellCheck={name === "email" ? false : undefined}
+                autoCapitalize={name === "email" ? "none" : undefined} autoCorrect={name === "email" ? "off" : undefined} />}
             <div className="field-foot">
-              <p className="field-error" id={`error-${name}`} aria-live="polite">{errorText(name, errors[name])}</p>
+              <p className="field-error" id={`error-${name}`} aria-live="polite">{errorText(name, errors[name]) || errorText(name, notices[name])}</p>
               {name === "message" && <p className="field-counter" id={`counter-${name}`} aria-label={copy.counter.label}>
                 <span data-over={overWords || undefined}>{words}/{LIMITS.message.maxWords} {copy.counter.words}</span>
                 <span aria-hidden="true">·</span>
@@ -204,7 +257,7 @@ export default function ContactForm({ copy, whatsappUrl, email }: {
         {siteKey && <div className="field field-wide field-captcha" ref={captchaRef}>
           <TurnstileWidget siteKey={siteKey} locale={locale} resetKey={captchaReset} onToken={onToken} copy={copy.captcha} />
         </div>}
-        <button className="button primary" data-magnetic type="submit" data-sending={sending || undefined} disabled={!siteKey || overWords || overChars}>
+        <button className="button primary" data-magnetic type="submit" data-sending={sending || undefined} disabled={!siteKey || overWords || overChars || hasErrors}>
           {sending ? <><span className="spinner" aria-hidden="true" /><span>{copy.sending}</span></> : <><span>{copy.send}</span><Icon name="arrow-up-right" /></>}
         </button>
       </fieldset>
