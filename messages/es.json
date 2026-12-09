@@ -210,10 +210,29 @@
     "emailPending": "Pendiente de configurar. Mientras tanto, usa el formulario.",
     "form": {
       "fields": { "name": "Nombre", "email": "Email", "company": "Empresa (opcional)", "type": "Tipo de proyecto", "message": "Mensaje" },
-      "errors": { "name": "Escribe tu nombre.", "email": "Escribe un email válido.", "type": "Selecciona un tipo de proyecto.", "message": "Escribe un mensaje sobre tu proyecto." },
+      "errors": {
+        "name": { "required": "Escribe tu nombre.", "length": "El nombre debe tener entre 2 y 60 caracteres.", "chars": "Usa solo letras, espacios, apóstrofes o guiones." },
+        "email": { "required": "Escribe tu correo electrónico.", "format": "Escribe un correo válido, por ejemplo nombre@empresa.com.", "length": "El correo no puede superar los 254 caracteres." },
+        "company": { "length": "Máximo 80 caracteres.", "chars": "Usa letras, números y signos habituales (. , & - ( ) /)." },
+        "type": { "required": "Selecciona un tipo de proyecto." },
+        "message": { "required": "Escribe un mensaje sobre tu proyecto.", "short": "Cuéntanos un poco más: mínimo 10 caracteres.", "long": "Máximo 1500 caracteres.", "words": "Máximo 200 palabras.", "html": "Escribe el mensaje como texto, sin etiquetas HTML.", "chars": "Hay caracteres no permitidos, como emojis o símbolos especiales." }
+      },
       "select": "Selecciona un servicio",
       "send": "Enviar consulta",
-      "confirmed": "Formulario validado. El envío se conectará pronto y tu consulta aún no se ha enviado.",
+      "counter": { "words": "palabras", "chars": "caracteres", "label": "Límite del mensaje" },
+      "trap": "No rellenes este campo",
+      "sending": "Enviando…",
+      "status": {
+        "fix": "Revisa los campos marcados.",
+        "successTitle": "Mensaje enviado.",
+        "successBody": "Gracias. Te responderemos a {email} lo antes posible.",
+        "again": "Enviar otro mensaje",
+        "rate_limit": "Has enviado varios mensajes seguidos. Espera unos minutos e inténtalo de nuevo.",
+        "duplicate": "Ya recibimos este mismo mensaje. Te responderemos pronto.",
+        "unavailable": "El envío por correo todavía no está activo. Mientras tanto, escríbenos por WhatsApp.",
+        "server": "No pudimos enviar tu mensaje. Tus datos siguen aquí: inténtalo de nuevo en unos minutos.",
+        "network": "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo."
+      },
       "types": {
         "web": "Desarrollo web",
         "mobile": "Aplicación móvil",

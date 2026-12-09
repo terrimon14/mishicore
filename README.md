@@ -28,16 +28,17 @@ npm start                    # sirve la build en http://localhost:3000
 ```
 
 ## Variables de entorno
-Todas están documentadas en `.env.example`. Ninguna es secreta, pero **los valores reales no se suben al repositorio**: van en `.env.local` en tu equipo o en el panel del hosting.
+Todas están documentadas en `.env.example`. **Los valores reales no se suben al repositorio**: van en `.env.local` en tu equipo o en el panel del hosting. La única secreta es `SMTP_PASSWORD`.
 
 | Variable | Para qué |
 |---|---|
 | `SITE_URL` | Dominio público (`https://mishicore.com`). Se usa en canonical, hreflang, Open Graph y `sitemap.xml`. |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp empresarial: prefijo de país y número, solo dígitos (`59172899791`). El mensaje de cada idioma está en `messages/`. |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | Correo de contacto. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Correo de contacto (`contacto@mishicore.com`). |
 | `NEXT_PUBLIC_SOCIAL_*` | URL `https://` de cada red: Facebook, Instagram, TikTok, LinkedIn, GitHub y YouTube. Una red vacía se oculta sola. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `CONTACT_TO_EMAIL` | Envío del formulario de contacto por SMTP de Hostinger. Solo servidor. Guía: [`docs/web-contacto-smtp.md`](docs/web-contacto-smtp.md). |
 
-> Next.js incrusta estas variables **al compilar**. Si cambias una en el hosting, vuelve a desplegar para que se reconstruya la web.
+> Next.js incrusta las variables `NEXT_PUBLIC_*` y `SITE_URL` **al compilar**: si cambias una en el hosting, vuelve a desplegar. Las `SMTP_*` se leen en cada envío: basta con reiniciar la app.
 
 En producción, un canal sin valor no se muestra (ni botón de WhatsApp, ni red, ni correo).
 

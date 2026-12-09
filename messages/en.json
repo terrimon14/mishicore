@@ -210,10 +210,29 @@
     "emailPending": "Not configured yet. In the meantime, please use the form.",
     "form": {
       "fields": { "name": "Name", "email": "Email", "company": "Company (optional)", "type": "Project type", "message": "Message" },
-      "errors": { "name": "Please enter your name.", "email": "Please enter a valid email address.", "type": "Please select a project type.", "message": "Please write a message about your project." },
+      "errors": {
+        "name": { "required": "Please enter your name.", "length": "Your name must be between 2 and 60 characters.", "chars": "Use only letters, spaces, apostrophes or hyphens." },
+        "email": { "required": "Please enter your email address.", "format": "Please enter a valid email, for example name@company.com.", "length": "The email cannot be longer than 254 characters." },
+        "company": { "length": "80 characters maximum.", "chars": "Use letters, numbers and common signs (. , & - ( ) /)." },
+        "type": { "required": "Please select a project type." },
+        "message": { "required": "Please write a message about your project.", "short": "Tell us a little more: 10 characters minimum.", "long": "1,500 characters maximum.", "words": "200 words maximum.", "html": "Please write plain text, without HTML tags.", "chars": "Some characters are not allowed, such as emoji or special symbols." }
+      },
       "select": "Select a service",
       "send": "Send inquiry",
-      "confirmed": "Form validated. Sending will be connected soon, so your inquiry has not been sent yet.",
+      "counter": { "words": "words", "chars": "characters", "label": "Message limit" },
+      "trap": "Leave this field empty",
+      "sending": "Sending…",
+      "status": {
+        "fix": "Please check the highlighted fields.",
+        "successTitle": "Message sent.",
+        "successBody": "Thank you. We will reply to {email} as soon as possible.",
+        "again": "Send another message",
+        "rate_limit": "You have sent several messages in a row. Please wait a few minutes and try again.",
+        "duplicate": "We have already received this exact message. We will reply soon.",
+        "unavailable": "Email sending is not active yet. In the meantime, message us on WhatsApp.",
+        "server": "We could not send your message. Your details are still here: please try again in a few minutes.",
+        "network": "No connection to the server. Check your connection and try again."
+      },
       "types": {
         "web": "Web development",
         "mobile": "Mobile app",

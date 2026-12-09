@@ -921,6 +921,34 @@ li[data-current] .service-marker { rotate: 90deg; border-color: var(--amber); co
 .field-error { min-height: 22px; padding-top: 4px; font-size: var(--step--1); color: var(--amber); }
 .contact-form .button { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
 .form-status { min-height: 1.6em; margin-top: 8px; color: var(--amber); font-size: .9375rem; }
+.form-status[data-kind="sending"] { color: var(--muted); }
+
+/* Contact form: error and counter row, live counter, honeypot, sending and success states. */
+.field-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px 16px; }
+.field-foot .field-error { flex: 1 1 auto; }
+.field-counter { display: flex; flex: none; gap: 6px; padding-top: 5px; font: 500 .75rem/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.field-counter [data-over] { color: var(--amber); }
+.field [aria-invalid="true"] { background: color-mix(in srgb, var(--amber) 4%, var(--coal)); }
+.field-error:not(:empty) { animation: error-in 200ms var(--ease-out); }
+@keyframes error-in { from { opacity: 0; transform: translateY(-3px); } }
+.field-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.contact-form .button:disabled { opacity: .55; cursor: not-allowed; }
+.contact-form .button[data-sending] { opacity: .85; cursor: progress; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--obsidian) 25%, transparent); border-top-color: var(--obsidian); animation: form-spin 700ms linear infinite; }
+@keyframes form-spin { to { rotate: 360deg; } }
+.contact-form.form-success {
+  grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 12px; padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--rule); border-radius: var(--radius); background: var(--coal); outline: none;
+  animation: success-in 420ms var(--ease-out) both;
+}
+.form-success h3 { font-size: var(--step-2); letter-spacing: -.02em; line-height: 1.15; }
+.form-success p { max-width: 44ch; color: var(--muted); overflow-wrap: anywhere; }
+.form-success .button { margin-top: 8px; }
+.success-mark { fill: none; stroke: var(--amber); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.success-mark circle { stroke-opacity: .35; stroke-dasharray: 164; stroke-dashoffset: 164; animation: check-draw 640ms var(--ease-out) 80ms forwards; }
+.success-mark path { stroke-dasharray: 36; stroke-dashoffset: 36; animation: check-draw 380ms var(--ease-out) 460ms forwards; }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+@keyframes success-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 
 /* ───── Channels: social marks, the WhatsApp alternative and the social hub. ───── */
 @property --hub-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -1220,4 +1248,8 @@ body:has(.wa-dock) .footer-legal { padding-right: 76px; }
   .mock-desktop, .mock-phone { transition-property: opacity; }
   .service-slide, .service-slide[data-current] { transform: none; }
   .button:active, .menu-open:active { scale: 1; }
+  .success-mark circle, .success-mark path { animation: none; stroke-dashoffset: 0; }
+  .contact-form.form-success { animation-name: fade; }
+  .field-error:not(:empty) { animation: none; }
+  .spinner { animation-duration: 1.6s; }
 }
