@@ -227,7 +227,7 @@
         "fix": "Please check the highlighted fields.",
         "successTitle": "Message sent.",
         "successBody": "Thank you. We will reply to {email} as soon as possible.",
-        "again": "Send another message",
+        "home": "Back to home",
         "rate_limit": "You have sent several messages in a row. Please wait a few minutes and try again.",
         "duplicate": "We have already received this exact message. We will reply soon.",
         "unavailable": "The form cannot send right now. Your details are still here; in the meantime, message us on WhatsApp or by email.",

@@ -163,9 +163,8 @@ export default function ContactForm({ copy, whatsappUrl, email }: {
         </svg>
         <h3>{copy.status.successTitle}</h3>
         <p>{copy.status.successBody.replace("{email}", status.email)}</p>
-        <button type="button" className="button secondary" onClick={() => setStatus({ kind: "idle" })}>
-          <span>{copy.status.again}</span>
-        </button>
+        {/* Same page, same language: the site's smooth anchor scroll (off with reduced motion) takes the visitor to the hero. */}
+        <a className="button secondary" href="#inicio"><span>{copy.status.home}</span></a>
       </div>
     );
   }

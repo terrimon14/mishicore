@@ -227,7 +227,7 @@
         "fix": "Revisa los campos marcados.",
         "successTitle": "Mensaje enviado.",
         "successBody": "Gracias. Te responderemos a {email} lo antes posible.",
-        "again": "Enviar otro mensaje",
+        "home": "Volver al inicio",
         "rate_limit": "Has enviado varios mensajes seguidos. Espera unos minutos e inténtalo de nuevo.",
         "duplicate": "Ya recibimos este mismo mensaje. Te responderemos pronto.",
         "unavailable": "El envío por formulario no está disponible ahora mismo. Tus datos siguen aquí; mientras tanto, escríbenos por WhatsApp o por correo.",
