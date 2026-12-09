@@ -16,6 +16,7 @@ import HeroTitle from "@/components/visuals/HeroTitle";
 import AmberFlow from "@/components/visuals/AmberFlow";
 import { ContactEmail, FooterSocial, localWhatsappLink, SocialHub, WhatsAppDirect } from "@/components/Channels";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
+import { CONTACT_EMAIL } from "@/content/contact";
 import { showcaseProjects } from "@/content/projects";
 import { getDictionary } from "@/i18n/dictionary";
 import { localizeProject } from "@/i18n/projects";
@@ -99,7 +100,7 @@ export default async function Home() {
             <ContactEmail />
           </div>
           <ContactSignal />
-          <div className="contact-side"><ContactForm copy={contact.form} /><WhatsAppDirect /></div>
+          <div className="contact-side"><ContactForm copy={contact.form} whatsappUrl={await localWhatsappLink()} email={CONTACT_EMAIL} /><WhatsAppDirect /></div>
         </div>
         <SocialHub />
         <div className="footer-grid">

@@ -28,7 +28,7 @@ npm start                    # sirve la build en http://localhost:3000
 ```
 
 ## Variables de entorno
-Todas están documentadas en `.env.example`. **Los valores reales no se suben al repositorio**: van en `.env.local` en tu equipo o en el panel del hosting. La única secreta es `SMTP_PASSWORD`.
+Todas están documentadas en `.env.example`. **Los valores reales no se suben al repositorio**: van en `.env.local` en tu equipo o en el panel del hosting. Las secretas son `SMTP_PASSWORD` y `TURNSTILE_SECRET_KEY`.
 
 | Variable | Para qué |
 |---|---|
@@ -37,8 +37,10 @@ Todas están documentadas en `.env.example`. **Los valores reales no se suben al
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Correo de contacto (`contacto@mishicore.com`). |
 | `NEXT_PUBLIC_SOCIAL_*` | URL `https://` de cada red: Facebook, Instagram, TikTok, LinkedIn, GitHub y YouTube. Una red vacía se oculta sola. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `CONTACT_TO_EMAIL` | Envío del formulario de contacto por SMTP de Hostinger. Solo servidor. Guía: [`docs/web-contacto-smtp.md`](docs/web-contacto-smtp.md). |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_HOSTNAMES` | Protección anti-bots Cloudflare Turnstile. La clave secreta es solo de servidor. Sin claves reales el formulario no envía. |
+| `TRUST_PROXY`, `CONTACT_DEBUG_PROXY` | Qué cabecera del proxy de Hostinger identifica la IP del visitante (vacío: ninguna). Ver la guía del formulario. |
 
-> Next.js incrusta las variables `NEXT_PUBLIC_*` y `SITE_URL` **al compilar**: si cambias una en el hosting, vuelve a desplegar. Las `SMTP_*` se leen en cada envío: basta con reiniciar la app.
+> Next.js incrusta las variables `NEXT_PUBLIC_*` y `SITE_URL` **al compilar**: si cambias una en el hosting, vuelve a desplegar. Las `SMTP_*`, `TURNSTILE_SECRET_KEY` y `TRUST_PROXY` se leen en cada envío: basta con reiniciar la app.
 
 En producción, un canal sin valor no se muestra (ni botón de WhatsApp, ni red, ni correo).
 

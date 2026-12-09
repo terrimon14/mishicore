@@ -211,16 +211,17 @@
     "form": {
       "fields": { "name": "Name", "email": "Email", "company": "Company (optional)", "type": "Project type", "message": "Message" },
       "errors": {
-        "name": { "required": "Please enter your name.", "length": "Your name must be between 2 and 60 characters.", "chars": "Use only letters, spaces, apostrophes or hyphens." },
+        "name": { "required": "Please enter your name.", "length": "Your name must be between 2 and 60 characters.", "chars": "Use letters, spaces, apostrophes, hyphens or an initial's full stop." },
         "email": { "required": "Please enter your email address.", "format": "Please enter a valid email, for example name@company.com.", "length": "The email cannot be longer than 254 characters." },
-        "company": { "length": "80 characters maximum.", "chars": "Use letters, numbers and common signs (. , & - ( ) /)." },
+        "company": { "length": "80 characters maximum.", "chars": "Use letters, numbers and common signs (. , & - ( ) / + # ! ® ™)." },
         "type": { "required": "Please select a project type." },
-        "message": { "required": "Please write a message about your project.", "short": "Tell us a little more: 10 characters minimum.", "long": "1,500 characters maximum.", "words": "200 words maximum.", "html": "Please write plain text, without HTML tags.", "chars": "Some characters are not allowed, such as emoji or special symbols." }
+        "message": { "required": "Please write a message about your project.", "short": "Tell us a little more: 10 characters minimum.", "long": "1,500 characters maximum.", "words": "200 words maximum.", "html": "Please write plain text, without HTML tags.", "chars": "Some characters are not allowed, such as emoji or invisible characters." }
       },
       "select": "Select a service",
       "send": "Send inquiry",
       "counter": { "words": "words", "chars": "characters", "label": "Message limit" },
       "trap": "Leave this field empty",
+      "captcha": { "label": "Security check", "loading": "Loading the security check…", "failed": "The security check could not load. Check your connection or allow it in your blocker for this site." },
       "sending": "Sending…",
       "status": {
         "fix": "Please check the highlighted fields.",
@@ -229,9 +230,20 @@
         "again": "Send another message",
         "rate_limit": "You have sent several messages in a row. Please wait a few minutes and try again.",
         "duplicate": "We have already received this exact message. We will reply soon.",
-        "unavailable": "Email sending is not active yet. In the meantime, message us on WhatsApp.",
+        "unavailable": "The form cannot send right now. Your details are still here; in the meantime, message us on WhatsApp or by email.",
         "server": "We could not send your message. Your details are still here: please try again in a few minutes.",
-        "network": "No connection to the server. Check your connection and try again."
+        "network": "No connection to the server. Check your connection and try again.",
+        "captchaPending": "Please complete the security check before sending.",
+        "captcha": "The security check expired or is not valid. Please complete it again and resend.",
+        "captcha_unavailable": "We could not confirm the security check right now. Your details are still here: try again in a few minutes or message us on WhatsApp.",
+        "busy": "We are receiving many requests at once. Wait a few seconds and try again.",
+        "timeout": "We did not get a confirmation in time, and the message may have been sent. Before resending, wait a few minutes or message us on WhatsApp.",
+        "pending": "This same message is being sent or may already have arrived. Wait a few minutes before resending, or message us on WhatsApp.",
+        "rejected": "We could not confirm the submission. Reload the page and try again, or message us on WhatsApp.",
+        "too_large": "The message is too long to send. Shorten it and try again.",
+        "bad_request": "We could not process the submission. Reload the page and try again.",
+        "altWhatsapp": "Message us on WhatsApp",
+        "newTab": "(opens in a new tab)"
       },
       "types": {
         "web": "Web development",

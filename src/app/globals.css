@@ -932,6 +932,21 @@ li[data-current] .service-marker { rotate: 90deg; border-color: var(--amber); co
 .field-error:not(:empty) { animation: error-in 200ms var(--ease-out); }
 @keyframes error-in { from { opacity: 0; transform: translateY(-3px); } }
 .field-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+/* Turnstile: the slot keeps the widget's height (65px) from the first paint, so nothing below jumps when it loads. */
+.field-captcha { --n: 5; }
+.captcha { position: relative; min-height: 65px; margin-bottom: 6px; }
+/* line-height 0: Cloudflare inserts its iframe inline, which would add a text line's gap under it. */
+.captcha-slot { position: relative; z-index: 1; min-height: 65px; line-height: 0; }
+.captcha-note {
+  position: absolute; inset: 0; display: flex; align-items: center; padding: 0 16px; border-radius: var(--radius-s);
+  border: 1px dashed var(--rule); color: var(--muted); font-size: var(--step--1);
+}
+.captcha[data-phase="failed"] .captcha-note { border-style: solid; border-color: color-mix(in srgb, var(--amber) 45%, transparent); color: var(--paper); }
+.form-status p + p { margin-top: 6px; }
+.form-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.form-alt a { color: var(--paper); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--amber) 70%, transparent); text-underline-offset: 3px; transition: text-decoration-color 160ms ease, color 160ms ease; }
+@media (hover: hover) and (pointer: fine) { .form-alt a:hover { color: var(--amber); text-decoration-color: var(--amber); } }
+.form-alt span { color: var(--muted); }
 .contact-form .button:disabled { opacity: .55; cursor: not-allowed; }
 .contact-form .button[data-sending] { opacity: .85; cursor: progress; }
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--obsidian) 25%, transparent); border-top-color: var(--obsidian); animation: form-spin 700ms linear infinite; }

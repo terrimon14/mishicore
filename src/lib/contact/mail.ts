@@ -113,25 +113,64 @@ export function renderEmail(input: ContactInput, meta: { locale: "es" | "en"; da
   return { subject: `Nueva consulta: ${typeLabel(input.type)} · ${input.name}`, html, text };
 }
 
-/** Sends one request. Throws on any SMTP failure; the caller turns it into a generic error. */
+/**
+ * Transport limits. Each phase has its own ceiling (DNS, TCP+TLS connection, the server's greeting,
+ * then silence on the socket), and the route adds an overall deadline on top (SEND_DEADLINE_MS).
+ * Certificates are always verified (rejectUnauthorized) against SMTP_HOST, with TLS 1.2 or newer.
+ */
+const TRANSPORT = { dnsTimeout: 5_000, connectionTimeout: 8_000, greetingTimeout: 8_000, socketTimeout: 15_000 } as const;
+/** The visitor gets an answer within this time, whatever SMTP is doing. */
+export const SEND_DEADLINE_MS = 20_000;
+
+/**
+ * Starts sending one request and resolves when the SMTP server has accepted it (250 after DATA).
+ * Rejects on any SMTP failure; classifySmtpError says whether the email may still have gone out.
+ */
 export async function sendContactEmail(config: SmtpConfig, input: ContactInput, locale: "es" | "en") {
   const transporter = nodemailer.createTransport({
     host: config.host, port: config.port, secure: config.secure,
     auth: { user: config.user, pass: config.password },
-    // Fail fast instead of keeping the visitor waiting on a stuck connection.
-    connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000,
+    ...TRANSPORT,
     // On ports 587/25 refuse to continue without TLS.
     requireTLS: !config.secure,
-    tls: { minVersion: "TLSv1.2" },
+    // The certificate must chain to a trusted authority and name SMTP_HOST (checked by Node's TLS).
+    tls: { minVersion: "TLSv1.2", rejectUnauthorized: true },
   });
   const { subject, html, text } = renderEmail(input, { locale, date: new Date() });
-  await transporter.sendMail({
-    // The authenticated mailbox sends; the visitor is only the Reply-To (no spoofed From).
-    from: { name: "Web MishiCore", address: config.user },
-    to: config.to,
-    replyTo: { name: input.name, address: input.email },
-    subject, html, text,
-    // Nodemailer encodes these values; validation has already rejected line breaks in them.
-    disableUrlAccess: true, disableFileAccess: true,
-  });
+  try {
+    return await transporter.sendMail({
+      // The authenticated mailbox sends; the visitor is only the Reply-To (no spoofed From).
+      from: { name: "Web MishiCore", address: config.user },
+      to: config.to,
+      replyTo: { name: input.name, address: input.email },
+      subject, html, text,
+      // Nodemailer encodes these values; validation has already rejected line breaks in them.
+      disableUrlAccess: true, disableFileAccess: true,
+    });
+  } finally {
+    transporter.close();
+  }
+}
+
+type SmtpError = { name?: string; code?: string; responseCode?: number; timeoutType?: string; message?: string };
+
+/**
+ * After a failed send: "rejected" means the email certainly did not go out (the server refused it
+ * with a reply code, or the connection, TLS or login never completed), so the visitor may try again.
+ * "uncertain" means the connection was lost or went silent with no final reply: the server may
+ * already have queued the email, so the same message is held back as a possible duplicate.
+ */
+export function classifySmtpError(error: unknown): "rejected" | "uncertain" {
+  const { code, responseCode, timeoutType, message } = (error ?? {}) as SmtpError;
+  if (typeof responseCode === "number") return "rejected";
+  if (code && ["EAUTH", "EDNS", "ETLS", "EENVELOPE", "EMESSAGE", "ECONFIG", "EPROTOCOL", "ESTREAM"].includes(code)) return "rejected";
+  if (timeoutType && timeoutType !== "SOCKET_TIMEOUT") return "rejected"; // connect, greeting or TLS upgrade never finished
+  if (/certificate|self[-_ ]signed|CERT_|UNABLE_TO_VERIFY|altnames|ECONNREFUSED|ENOTFOUND|EAI_AGAIN/i.test(`${message ?? ""} ${code ?? ""}`)) return "rejected";
+  return "uncertain";
+}
+
+/** What may be logged about an SMTP failure: its kind and codes, never credentials, addresses or the message. */
+export function smtpErrorSummary(error: unknown) {
+  const { name, code, responseCode, timeoutType } = (error ?? {}) as SmtpError;
+  return [name ?? "Error", code ?? "", responseCode ?? "", timeoutType ?? ""].filter(Boolean).join(" ");
 }

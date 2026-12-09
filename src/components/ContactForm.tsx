@@ -1,54 +1,75 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import { projectTypeIds } from "@/content/site";
 import type { Dictionary } from "@/i18n/dictionary";
 import {
-  contactSchema, countWords, fieldErrors, LIMITS, validateField,
-  type ContactField, type ContactResponse, type FieldErrors,
+  contactSchema, fieldErrors, LIMITS, measureMessage, overLimit, validateField,
+  type ContactError, type ContactField, type ContactResponse, type FieldErrors,
 } from "@/lib/contact/schema";
+import { turnstileSiteKey } from "@/lib/contact/turnstile-keys";
 import Icon from "./Icon";
+import TurnstileWidget from "./TurnstileWidget";
 
 export type FormCopy = Dictionary["Contact"]["form"];
 type Values = Record<ContactField, string>;
 type Status =
   | { kind: "idle" | "sending" }
-  | { kind: "error"; message: string }
+  | { kind: "error"; message: string; alternative?: boolean }
   | { kind: "success"; email: string };
+
+/** The server answers within ~26 s (Turnstile 6 s + SMTP deadline 20 s); past this the browser stops waiting. */
+const REQUEST_TIMEOUT_MS = 35_000;
+/** Answers after which the Turnstile token is still unused: every other answer gets a fresh token. */
+const keepsToken = new Set<string>(["validation", "unavailable"]);
+/** Answers that mean the form cannot send right now: the WhatsApp / email alternative is offered with them. */
+const offersAlternative = new Set<string>(["unavailable", "captcha_unavailable", "server", "timeout", "pending", "busy", "network", "rejected"]);
 
 const subscribe = () => () => {};
 const browserSnapshot = () => true;
 const serverSnapshot = () => false;
+const pageLocale = () => (document.documentElement.lang === "en" ? "en" : "es");
+const defaultLocale = () => "es";
 const empty: Values = { name: "", email: "", company: "", type: "", message: "" };
-const maxLength: Partial<Record<ContactField, number>> = {
-  name: LIMITS.name.max, email: LIMITS.email.max, company: LIMITS.company.max,
-  // Room past the limit, so pasted text is not cut silently: the counter and the error say what to trim.
-  message: LIMITS.message.maxChars + 500,
-};
 const autoComplete: Partial<Record<ContactField, string>> = { name: "name", email: "email", company: "organization" };
 
 /**
- * Contact form. Validates as the visitor goes (the same rules as the server), shows a live word and
- * character count, and posts to /api/contact. The typed data stays put after any failure and is
- * cleared only once the server confirms the email was sent.
+ * Contact form. Validates as the visitor goes (the same rules and counts as the server), never
+ * truncates what is typed or pasted (a value over its limit is flagged instead), shows a live word
+ * and character count, asks Turnstile for a token and posts to /api/contact. The typed data stays
+ * put after any failure and is cleared only once the server confirms the SMTP server accepted it.
  */
-export default function ContactForm({ copy }: { copy: FormCopy }) {
+export default function ContactForm({ copy, whatsappUrl, email }: {
+  copy: FormCopy;
+  /** wa.me link with the predefined message, or null while no number is configured. */
+  whatsappUrl: string | null;
+  /** Business mailbox, or null. */
+  email: string | null;
+}) {
   const hydrated = useSyncExternalStore(subscribe, browserSnapshot, serverSnapshot);
+  const siteKey = turnstileSiteKey();
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [status, setStatus] = useState<Status>(
+    siteKey ? { kind: "idle" } : { kind: "error", message: copy.status.unavailable, alternative: true });
   const [trap, setTrap] = useState("");
+  const [token, setToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const locale = useSyncExternalStore(subscribe, pageLocale, defaultLocale);
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
-  const startedAt = useRef(0);
+  const captchaRef = useRef<HTMLDivElement>(null);
   const inFlight = useRef(false);
 
-  useEffect(() => { if (hydrated && !startedAt.current) startedAt.current = Date.now(); }, [hydrated]);
   useEffect(() => { if (status.kind === "success") successRef.current?.focus(); }, [status.kind]);
+  const pendingCaptcha = copy.status.captchaPending;
+  const onToken = useCallback((value: string | null) => {
+    setToken(value);
+    if (value) setStatus(current => current.kind === "error" && current.message === pendingCaptcha ? { kind: "idle" } : current);
+  }, [pendingCaptcha]);
 
   const sending = status.kind === "sending";
-  const words = countWords(values.message);
-  const chars = values.message.trim().length;
+  const { words, chars } = measureMessage(values.message);
   const overWords = words > LIMITS.message.maxWords;
   const overChars = chars > LIMITS.message.maxChars;
 
@@ -62,11 +83,10 @@ export default function ContactForm({ copy }: { copy: FormCopy }) {
     const field = event.target.name as ContactField;
     const value = event.target.value;
     setValues(current => ({ ...current, [field]: value }));
-    // Once a field shows an error, it is re-checked on every keystroke so the message clears as soon as it is fixed.
-    // A message over its limits says so at once, since the send button locks at the same moment.
-    const overLimit = field === "message" && (countWords(value) > LIMITS.message.maxWords || value.trim().length > LIMITS.message.maxChars);
-    if (errors[field] || overLimit) setErrors(current => ({ ...current, [field]: validateField(field, value) }));
-    if (status.kind === "error") setStatus({ kind: "idle" });
+    // Once a field shows an error it is re-checked on every keystroke, so the message clears as soon
+    // as it is fixed. A value past its maximum (typed or pasted) says so at once: nothing is cut.
+    if (errors[field] || overLimit(field, value)) setErrors(current => ({ ...current, [field]: validateField(field, value) }));
+    if (status.kind === "error" && siteKey) setStatus({ kind: "idle" });
   }
 
   function blur(field: ContactField) {
@@ -82,7 +102,7 @@ export default function ContactForm({ copy }: { copy: FormCopy }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current) return; // A second click or Enter while the first request is still running.
+    if (inFlight.current || !siteKey) return; // A second click or Enter while the first request is still running.
 
     const result = contactSchema.safeParse(values);
     if (!result.success) {
@@ -92,38 +112,46 @@ export default function ContactForm({ copy }: { copy: FormCopy }) {
       focusFirst(found);
       return;
     }
+    if (!token) {
+      setStatus({ kind: "error", message: pendingCaptcha });
+      captchaRef.current?.scrollIntoView({ block: "nearest" });
+      return;
+    }
 
     inFlight.current = true;
     setErrors({});
     setStatus({ kind: "sending" });
+    let error: ContactError | "network" | "validation" | null = null;
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...result.data, website: trap, locale: document.documentElement.lang,
-          elapsed: Date.now() - (startedAt.current || Date.now()),
-        }),
+        body: JSON.stringify({ ...result.data, website: trap, locale, turnstileToken: token }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
       const reply = (await response.json().catch(() => null)) as ContactResponse | null;
       if (reply?.ok) {
         setValues(empty);
+        setToken(null);
         setStatus({ kind: "success", email: result.data.email });
         return;
       }
       if (reply?.error === "validation") {
+        error = "validation";
         setErrors(reply.fields);
         setStatus({ kind: "error", message: copy.status.fix });
         focusFirst(reply.fields);
         return;
       }
-      const known = reply && reply.error in copy.status ? reply.error as keyof FormCopy["status"] : "server";
-      setStatus({ kind: "error", message: copy.status[known] });
-    } catch {
-      setStatus({ kind: "error", message: copy.status.network });
+      error = reply && reply.error in copy.status ? reply.error : "server";
+    } catch (failure) {
+      // The browser gave up waiting: the server may still finish sending, so this is not "not sent".
+      error = (failure as Error)?.name === "TimeoutError" ? "timeout" : "network";
     } finally {
       inFlight.current = false;
+      if (error && !keepsToken.has(error)) setCaptchaReset(n => n + 1);
     }
+    setStatus({ kind: "error", message: copy.status[error as keyof FormCopy["status"]], alternative: offersAlternative.has(error) });
   }
 
   if (status.kind === "success") {
@@ -135,7 +163,7 @@ export default function ContactForm({ copy }: { copy: FormCopy }) {
         </svg>
         <h3>{copy.status.successTitle}</h3>
         <p>{copy.status.successBody.replace("{email}", status.email)}</p>
-        <button type="button" className="button secondary" onClick={() => { startedAt.current = Date.now(); setStatus({ kind: "idle" }); }}>
+        <button type="button" className="button secondary" onClick={() => setStatus({ kind: "idle" })}>
           <span>{copy.status.again}</span>
         </button>
       </div>
@@ -154,10 +182,10 @@ export default function ContactForm({ copy }: { copy: FormCopy }) {
           };
           return <div className={name === "message" ? "field field-wide" : "field"} key={name}>
             <label htmlFor={id}>{label}</label>
-            {name === "message" ? <textarea {...props} rows={5} maxLength={maxLength.message} /> :
+            {name === "message" ? <textarea {...props} rows={5} /> :
               name === "type" ? <select {...props}><option value="">{copy.select}</option>{projectTypeIds.map(type => <option key={type} value={type}>{copy.types[type]}</option>)}</select> :
               <input {...props} type={name === "email" ? "email" : "text"} inputMode={name === "email" ? "email" : undefined}
-                autoComplete={autoComplete[name]} maxLength={maxLength[name]} spellCheck={name === "email" ? false : undefined} />}
+                autoComplete={autoComplete[name]} spellCheck={name === "email" ? false : undefined} />}
             <div className="field-foot">
               <p className="field-error" id={`error-${name}`} aria-live="polite">{errorText(name, errors[name])}</p>
               {name === "message" && <p className="field-counter" id={`counter-${name}`} aria-label={copy.counter.label}>
@@ -168,16 +196,27 @@ export default function ContactForm({ copy }: { copy: FormCopy }) {
             </div>
           </div>;
         })}
-        {/* Honeypot: hidden from people and assistive technology; bots that fill every input reveal themselves. */}
-        <div className="field-trap" aria-hidden="true">
-          <label htmlFor="field-website">{copy.trap}</label>
-          <input id="field-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={event => setTrap(event.target.value)} />
+        {/* Honeypot: inert (no focus, no autofill, hidden from assistive technology); only scripts that
+            fill every input in the HTML reach it. Filled, the server answers with a visible error. */}
+        <div className="field-trap" aria-hidden="true" inert>
+          <label htmlFor="field-trap">{copy.trap}</label>
+          <input id="field-trap" name="contact_trap" type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={event => setTrap(event.target.value)} />
         </div>
-        <button className="button primary" data-magnetic type="submit" data-sending={sending || undefined} disabled={overWords || overChars}>
+        {siteKey && <div className="field field-wide field-captcha" ref={captchaRef}>
+          <TurnstileWidget siteKey={siteKey} locale={locale} resetKey={captchaReset} onToken={onToken} copy={copy.captcha} />
+        </div>}
+        <button className="button primary" data-magnetic type="submit" data-sending={sending || undefined} disabled={!siteKey || overWords || overChars}>
           {sending ? <><span className="spinner" aria-hidden="true" /><span>{copy.sending}</span></> : <><span>{copy.send}</span><Icon name="arrow-up-right" /></>}
         </button>
       </fieldset>
-      <p role="status" className="form-status" data-kind={status.kind}>{status.kind === "error" ? status.message : sending ? copy.sending : ""}</p>
+      <div role="status" className="form-status" data-kind={status.kind}>
+        {status.kind === "error" ? <p>{status.message}</p> : sending ? <p>{copy.sending}</p> : null}
+        {status.kind === "error" && status.alternative && (whatsappUrl || email) && <p className="form-alt">
+          {whatsappUrl && <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">{copy.status.altWhatsapp}<span className="sr-only"> {copy.status.newTab}</span></a>}
+          {whatsappUrl && email && <span aria-hidden="true">·</span>}
+          {email && <a href={`mailto:${email}`}>{email}</a>}
+        </p>}
+      </div>
     </form>
   );
 }

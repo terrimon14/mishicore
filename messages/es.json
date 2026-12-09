@@ -211,16 +211,17 @@
     "form": {
       "fields": { "name": "Nombre", "email": "Email", "company": "Empresa (opcional)", "type": "Tipo de proyecto", "message": "Mensaje" },
       "errors": {
-        "name": { "required": "Escribe tu nombre.", "length": "El nombre debe tener entre 2 y 60 caracteres.", "chars": "Usa solo letras, espacios, apóstrofes o guiones." },
+        "name": { "required": "Escribe tu nombre.", "length": "El nombre debe tener entre 2 y 60 caracteres.", "chars": "Usa letras, espacios, apóstrofes, guiones o el punto de una inicial." },
         "email": { "required": "Escribe tu correo electrónico.", "format": "Escribe un correo válido, por ejemplo nombre@empresa.com.", "length": "El correo no puede superar los 254 caracteres." },
-        "company": { "length": "Máximo 80 caracteres.", "chars": "Usa letras, números y signos habituales (. , & - ( ) /)." },
+        "company": { "length": "Máximo 80 caracteres.", "chars": "Usa letras, números y signos habituales (. , & - ( ) / + # ! ® ™)." },
         "type": { "required": "Selecciona un tipo de proyecto." },
-        "message": { "required": "Escribe un mensaje sobre tu proyecto.", "short": "Cuéntanos un poco más: mínimo 10 caracteres.", "long": "Máximo 1500 caracteres.", "words": "Máximo 200 palabras.", "html": "Escribe el mensaje como texto, sin etiquetas HTML.", "chars": "Hay caracteres no permitidos, como emojis o símbolos especiales." }
+        "message": { "required": "Escribe un mensaje sobre tu proyecto.", "short": "Cuéntanos un poco más: mínimo 10 caracteres.", "long": "Máximo 1500 caracteres.", "words": "Máximo 200 palabras.", "html": "Escribe el mensaje como texto, sin etiquetas HTML.", "chars": "Hay caracteres no permitidos, como emojis o caracteres invisibles." }
       },
       "select": "Selecciona un servicio",
       "send": "Enviar consulta",
       "counter": { "words": "palabras", "chars": "caracteres", "label": "Límite del mensaje" },
       "trap": "No rellenes este campo",
+      "captcha": { "label": "Verificación de seguridad", "loading": "Cargando la verificación de seguridad…", "failed": "No se pudo cargar la verificación de seguridad. Revisa tu conexión o desactiva el bloqueador para este sitio." },
       "sending": "Enviando…",
       "status": {
         "fix": "Revisa los campos marcados.",
@@ -229,9 +230,20 @@
         "again": "Enviar otro mensaje",
         "rate_limit": "Has enviado varios mensajes seguidos. Espera unos minutos e inténtalo de nuevo.",
         "duplicate": "Ya recibimos este mismo mensaje. Te responderemos pronto.",
-        "unavailable": "El envío por correo todavía no está activo. Mientras tanto, escríbenos por WhatsApp.",
+        "unavailable": "El envío por formulario no está disponible ahora mismo. Tus datos siguen aquí; mientras tanto, escríbenos por WhatsApp o por correo.",
         "server": "No pudimos enviar tu mensaje. Tus datos siguen aquí: inténtalo de nuevo en unos minutos.",
-        "network": "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo."
+        "network": "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+        "captchaPending": "Completa la verificación de seguridad antes de enviar.",
+        "captcha": "La verificación de seguridad caducó o no es válida. Complétala de nuevo y vuelve a enviar.",
+        "captcha_unavailable": "No pudimos comprobar la verificación de seguridad en este momento. Tus datos siguen aquí: inténtalo en unos minutos o escríbenos por WhatsApp.",
+        "busy": "Estamos recibiendo muchas consultas a la vez. Espera unos segundos e inténtalo de nuevo.",
+        "timeout": "No recibimos confirmación a tiempo y es posible que el mensaje sí se haya enviado. Antes de reenviarlo, espera unos minutos o escríbenos por WhatsApp.",
+        "pending": "Este mismo mensaje se está enviando o ya pudo llegar. Espera unos minutos antes de reenviarlo, o escríbenos por WhatsApp.",
+        "rejected": "No pudimos confirmar el envío. Recarga la página e inténtalo de nuevo, o escríbenos por WhatsApp.",
+        "too_large": "El mensaje es demasiado largo para enviarlo. Acórtalo e inténtalo de nuevo.",
+        "bad_request": "No pudimos procesar el envío. Recarga la página e inténtalo de nuevo.",
+        "altWhatsapp": "Escribir por WhatsApp",
+        "newTab": "(se abre en una pestaña nueva)"
       },
       "types": {
         "web": "Desarrollo web",
